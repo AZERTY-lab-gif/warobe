@@ -179,6 +179,8 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 .welcome .wm{height:30px;margin:0 auto 18px;display:block}
 .fade{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
+/* the "Powered by Netlify" badge of the free plan: everything moves up above it */
+body.nlb .tabs{bottom:calc(74px + env(safe-area-inset-bottom))}body.nlb .app{padding-bottom:calc(180px + env(safe-area-inset-bottom))}body.nlb .toast{bottom:calc(160px + env(safe-area-inset-bottom))}body.nlb .sheet,body.nlb .full{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -1073,6 +1075,11 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const f 
   sh.addEventListener("touchmove", (e) => { if (y0 === null) return; dy = e.touches[0].clientY - y0; if (!on && dy > 10) { on = true; sh.style.transition = "none"; } if (on) { e.preventDefault(); sh.style.transform = `translateY(${Math.max(0, dy)}px)`; } }, { passive: false });
   sh.addEventListener("touchend", () => { if (!on) return; sh.style.transition = "transform .25s"; if (dy > 110) { sh.style.transform = "translateY(100%)"; setTimeout(() => { sh.style.transform = ""; sh.style.transition = ""; armed ? history.back() : closeSheet(); }, 220); } else { sh.style.transform = ""; } y0 = null; on = false; });
 })();
+
+// ---------- the Netlify badge (free plan) must never cover the app ----------
+const badgeCheck = () => { const f = document.getElementById("nl-badge-frame") || document.querySelector("[id^=netlify-badge],[class*=netlify-badge]"); document.body.classList.toggle("nlb", !!(f && getComputedStyle(f).display !== "none" && getComputedStyle(f).visibility !== "hidden" && f.getBoundingClientRect().height > 0)); };
+new MutationObserver(badgeCheck).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"] });
+window.addEventListener("resize", badgeCheck);
 
 // ================= start =================
 (async () => {
