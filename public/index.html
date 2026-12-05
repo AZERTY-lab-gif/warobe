@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WAROBE</title>
+<meta name="theme-color" content="#F3EFEA">
+<meta name="description" content="Your wardrobe, in your pocket.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" href="fonts/instrumentsans-regular.woff" as="font" type="font/woff" crossorigin>
+<style>
+@font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(fonts/instrumentsans-regular.woff) format("woff")}
+@font-face{font-family:"Instrument Sans";font-weight:600 700;font-display:swap;src:url(fonts/instrumentsans-bold.woff) format("woff")}
+@font-face{font-family:"Instrument Serif";font-style:normal;font-display:swap;src:url(fonts/instrument-serif-regular.woff) format("woff")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-display:swap;src:url(fonts/instrument-serif-italic.woff) format("woff")}
+@font-face{font-family:"Italiana";font-display:swap;src:url(fonts/italiana-regular.woff) format("woff")}
+:root{--bg:#F3EFEA;--paper:#FBF9F6;--ink:#1C1A17;--muted:#857E74;--line:#E3DDD4;--soft:#ECE6DE;--accent:#2B2420;--gold:#B08A57;--danger:#A2402F;--sh:0 18px 40px -18px rgba(40,30,20,.35);--sans:"Instrument Sans",-apple-system,"Helvetica Neue","Apple SD Gothic Neo","Noto Sans KR",sans-serif;--serif:"Instrument Serif","Noto Serif KR","AppleMyungjo","Times New Roman",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+.app{max-width:620px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 0 calc(120px + env(safe-area-inset-bottom));min-height:100vh;touch-action:pan-y}
+.pad{padding:0 20px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:6px 20px 0;min-height:52px}
+.wm{height:20px;opacity:.95}
+.kicker{font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0}
+h1,.h1{font:400 44px/1.02 var(--serif);margin:8px 0 6px;letter-spacing:-.01em}
+h2{font:400 30px/1.05 var(--serif);margin:0}
+h3{font:400 24px/1.1 var(--serif);margin:0}
+.it{font-style:italic}
+.muted{color:var(--muted)}.small{font-size:13px}.center{text-align:center}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1}.wrap{flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-weight:600;font-size:15px;cursor:pointer;transition:transform .12s,background .2s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:#F6F1EA;border-color:var(--accent)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.sm{min-height:38px;padding:0 15px;font-size:13.5px}
+.btn.danger{color:var(--danger)}
+.btn.wide{width:100%}
+.btn svg,.chip svg{width:18px;height:18px;flex:none}
+.btn.big svg{width:30px;height:30px}
+.icb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.icb svg{width:20px;height:20px}
+.avatar{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--paper) center/cover;display:grid;place-items:center;font:400 18px var(--serif);cursor:pointer;padding:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 20px;margin:0 -20px}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chip{min-height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.field{margin:0 0 18px}
+.field>label,.lab{display:block;font:600 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.in{width:100%;min-height:50px;border-radius:16px;border:1px solid var(--line);background:var(--paper);padding:0 16px;font:16px var(--sans);color:var(--ink);outline:none}
+.in:focus{border-color:var(--ink)}
+textarea.in{padding:14px 16px;min-height:90px;resize:vertical}
+.stars{display:inline-flex;gap:2px}
+.stars button{border:0;background:none;padding:4px;cursor:pointer;color:var(--line);font-size:24px;line-height:1}
+.stars button.on{color:var(--gold)}
+.stars.ro{font-size:12px;color:var(--gold);letter-spacing:1px}
+.empty{padding:40px 24px;text-align:center}
+.empty .h{font:italic 400 28px/1.15 var(--serif);margin:0 0 8px}
+/* tab bar */
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:rgba(251,249,246,.86);border:1px solid var(--line);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);box-shadow:var(--sh)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:86px;padding:0 12px;white-space:nowrap;height:54px;border-radius:999px;border:0;background:transparent;cursor:pointer;font:600 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tab svg{width:22px;height:22px}
+.tab.on{color:var(--ink);background:var(--soft)}
+.tab.plus{min-width:0;padding:0;width:58px;height:58px;margin:-2px 4px;background:var(--accent);color:#F6F1EA}
+.tab.plus svg{width:24px;height:24px}
+/* rails (the wardrobe) */
+.sec{margin:26px 0 8px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;padding:0 20px;margin-bottom:6px}
+.sec-h h3 span{font:600 11px var(--sans);letter-spacing:.16em;color:var(--muted);margin-left:8px;vertical-align:3px}
+.rail{position:relative;padding-top:28px}
+.rail::before{content:"";position:absolute;left:14px;right:14px;top:14px;height:4px;border-radius:4px;background:linear-gradient(180deg,#d9c3a0,#a98a5d 55%,#7f6646);box-shadow:0 2px 3px rgba(60,40,20,.25)}
+.rail.shelf{padding-top:6px}
+.rail.shelf::before{top:auto;bottom:18px;height:9px;border-radius:3px;background:linear-gradient(180deg,#efe7dc,#d8ccbb);box-shadow:0 8px 14px -6px rgba(60,40,20,.35)}
+.track{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 calc(50% - 78px);perspective:900px;-webkit-overflow-scrolling:touch}
+.track::-webkit-scrollbar{display:none}
+.hang{flex:none;width:156px;height:230px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;cursor:pointer;border:0;background:none;padding:0;transform-origin:50% 0;transition:transform .08s linear,opacity .08s}
+.hang .hk{width:54px;height:30px;color:#6f5a40;margin-top:-28px;flex:none}
+.hang .pc{flex:1;width:140px;display:flex;align-items:flex-start;justify-content:center;margin-top:-6px}
+.hang .pc img{max-width:100%;max-height:196px;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(40,30,20,.22))}
+.shelf .hang{height:170px;transform-origin:50% 100%}
+.shelf .hang .hk{display:none}
+.shelf .hang .pc{align-items:flex-end;padding-bottom:22px;margin:0}
+.shelf .hang .pc img{max-height:128px}
+.cap{text-align:center;margin-top:2px;min-height:38px;padding:0 20px}
+.cap b{display:block;font:400 19px/1.15 var(--serif)}
+.cap span{font-size:12px;color:var(--muted)}
+.addcard{flex:none;width:156px;height:230px;scroll-snap-align:center;display:grid;place-items:center;border:0;background:none;cursor:pointer}
+.addcard i{width:96px;height:140px;border:1.5px dashed var(--line);border-radius:18px;display:grid;place-items:center;font:300 34px var(--sans);color:var(--muted);font-style:normal}
+.shelf .addcard{height:170px}
+/* sheet */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(28,24,20,.32);display:flex;align-items:flex-end;justify-content:center;animation:fin .2s}
+.sheet{width:min(100%,620px);max-height:92vh;overflow:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:14px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -20px 50px -20px rgba(0,0,0,.3);animation:up .32s cubic-bezier(.2,.8,.2,1)}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 14px}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fin{from{opacity:0}}
+/* full screen pages (add item, builder) */
+.full{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 0 calc(30px + env(safe-area-inset-bottom));animation:fin .25s}
+.full .top{position:sticky;top:0;z-index:10;background:linear-gradient(var(--bg) 70%,transparent)}
+/* item detail */
+.photo{position:relative;border-radius:24px;background:var(--paper);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.photo img{max-width:88%;max-height:88%;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(40,30,20,.2))}
+.sw{display:flex;flex-wrap:wrap;gap:10px}.sw button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.12);cursor:pointer;padding:0}.sw button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
+.dotc{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.12);vertical-align:-1px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:14px;margin:16px 0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right}
+/* cut-out editor */
+.cut{position:relative;width:100%;aspect-ratio:3/4;border-radius:24px;overflow:hidden;background:repeating-conic-gradient(#ebe6df 0 25%,#f7f4ef 0 50%) 0 0/22px 22px;border:1px solid var(--line);touch-action:none}
+.cut canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cut .busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(243,239,234,.78);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);text-align:center;padding:30px}
+.prog{width:180px;height:3px;border-radius:3px;background:var(--line);overflow:hidden;margin:14px auto 0}
+.prog i{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
+.spin{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--ink);animation:sp 1s linear infinite;margin:0 auto 14px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.seg{display:flex;padding:4px;border-radius:999px;background:var(--soft);gap:2px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;font-weight:600;font-size:13.5px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--paper);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+input[type=range]{width:100%;accent-color:var(--ink)}
+/* builder */
+.board{position:relative;isolation:isolate;width:100%;aspect-ratio:2/3;border-radius:22px;overflow:hidden;box-shadow:var(--sh);touch-action:none;background:#F3EFE9}
+.board .pz{position:absolute;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none}
+.board .pz img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.board .pz.sel{outline:1.5px dashed rgba(28,26,23,.55);outline-offset:2px;border-radius:6px}
+.board .pz .rs{position:absolute;right:-12px;bottom:-12px;width:26px;height:26px;border-radius:50%;background:var(--ink);border:2px solid #fff;display:none;touch-action:none}
+.board .pz.sel .rs{display:block}
+.board .ttl{position:absolute;left:0;right:0;bottom:4.2%;text-align:center;pointer-events:none;z-index:99}
+.board .ttl b{display:flex;align-items:center;justify-content:center;gap:12px;font:400 3.2cqw/1 var(--sans);letter-spacing:.32em;text-transform:uppercase}
+.board .ttl b::before,.board .ttl b::after{content:"";width:9%;height:1px;background:currentColor;opacity:.6}
+.board .ttl i{display:block;font:italic 3.4cqw/1.2 var(--serif);margin-top:6px;opacity:.75}
+.boardwrap{container-type:inline-size}
+.mini{position:relative;width:100%;aspect-ratio:2/3;overflow:hidden;border-radius:18px;background:#F3EFE9}
+.mini .pz{position:absolute}.mini .pz img{width:100%;height:100%;object-fit:contain}
+.pick{margin:14px 0 0}
+.pick .sec-h{margin-bottom:0}
+.pick .track{padding:0 calc(50% - 56px)}
+.pick .hang{width:112px;height:128px}
+.pick .hang .pc{width:96px;margin-top:0;align-items:center}
+.pick .hang .pc img{max-height:108px}
+.pick .hang.none .pc{font:italic 18px var(--serif);color:var(--muted);align-items:center}
+.pick .rail{padding-top:6px}.pick .rail::before{display:none}
+.pick .hang .hk{display:none}
+.pick .hang.chosen .pc{position:relative}
+.pick .hang.chosen .pc::after{content:"✓";position:absolute;top:2px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font:700 12px/22px var(--sans);text-align:center}
+.tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 0}
+.bgs{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.bgs button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);cursor:pointer}
+.bgs button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
+/* looks */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 20px}
+.look{border:0;background:none;padding:0;cursor:pointer;text-align:left}
+.look .mini{box-shadow:0 12px 26px -16px rgba(40,30,20,.45)}
+.look b{display:block;font:400 18px/1.15 var(--serif);margin:8px 2px 0}
+.look span{font-size:12px;color:var(--muted);margin:0 2px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 20px}
+.wd{border:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px 4px;cursor:pointer;min-height:118px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.wd small{font:600 10px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.wd .mini{border-radius:8px}
+.wd.today{border-color:var(--ink)}
+.wd i{font-style:normal;color:var(--line);font-size:22px;margin:auto}
+.folders{padding:0 20px}
+/* profile */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 20px}
+.stats div{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 10px;text-align:center}
+.stats b{display:block;font:400 30px/1 var(--serif)}
+.stats span{font-size:11.5px;color:var(--muted)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:18px;margin:16px 20px}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);z-index:60;background:var(--ink);color:#F6F1EA;padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;width:max-content;max-width:calc(100vw - 40px);text-align:center;display:flex;align-items:center;gap:12px}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.toast button{border:0;background:rgba(255,255,255,.16);color:inherit;border-radius:999px;min-height:32px;padding:0 12px;font-weight:700;cursor:pointer;pointer-events:auto}
+.splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;transition:opacity .5s}
+.splash img{width:min(56vw,260px);animation:fin .8s}
+.welcome{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:40px 26px}
+.welcome .wm{height:30px;margin:0 auto 18px;display:block}
+.fade{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="splash" id="splash"><img src="wordmark.png" alt="WAROBE"></div>
+<main class="app" id="app"></main>
+<nav class="tabs" id="tabs" hidden></nav>
+<div id="full"></div>
+<div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="filePhoto" accept="image/*" hidden>
+<input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fileImport" accept="application/json,.json" hidden>
+<script>
+"use strict";
+// ================= WAROBE · core =================
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const uid = () => Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 8);
+const DICT = { fr: {}, es: {}, ko: {} };
+const LANGS = { en: "English", fr: "Français", es: "Español", ko: "한국어" };
+let LANG = "en";
+const L = (s, v) => { let t = (DICT[LANG] && DICT[LANG][s]) || s; if (v) for (const k in v) t = t.split("{" + k + "}").join(v[k]); return t; };
+const LP = (n, one, many) => L(n === 1 ? one : many, { n });
+const setLang = (l) => { LANG = LANGS[l] ? l : "en"; document.documentElement.lang = LANG; };
+const guessLang = () => { const n = (navigator.language || "en").slice(0, 2); return LANGS[n] ? n : "en"; };
+const locale = () => ({ en: "en-GB", fr: "fr-FR", es: "es-ES", ko: "ko-KR" })[LANG];
+const pad2 = (n) => String(n).padStart(2, "0");
+const dkey = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const parse = (k) => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const monOf = (d = new Date()) => addDays(new Date(d.getFullYear(), d.getMonth(), d.getDate()), -((d.getDay() + 6) % 7));
+const fmtD = (d, o) => new Intl.DateTimeFormat(locale(), o).format(d);
+const wd = (d) => fmtD(d, { weekday: "short" }).replace(".", "");
+const buzz = (p = 10) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+// ---------- the clothes ----------
+// "hang": on a rail with a hanger · "shelf": shoes, bags, accessories sit on a shelf
+const CATS = [
+  ["outer", "Coats & jackets", "hang"],
+  ["knit", "Knitwear", "hang"],
+  ["top", "Tops & shirts", "hang"],
+  ["dress", "Dresses", "hang"],
+  ["bottom", "Trousers & skirts", "hang"],
+  ["shoes", "Shoes", "shelf"],
+  ["bag", "Bags", "shelf"],
+  ["acc", "Accessories", "shelf"],
+];
+const CAT = Object.fromEntries(CATS.map(([k, n, s]) => [k, { n, s }]));
+const ACC = [["glasses", "Sunglasses & glasses"], ["earrings", "Earrings"], ["necklace", "Necklace"], ["ring", "Ring"], ["watch", "Watch"], ["bracelet", "Bracelet"], ["belt", "Belt"], ["scarf", "Scarf"], ["hat", "Hat & cap"], ["other", "Other"]];
+const SEASONS = [["all", "All year"], ["warm", "Warm days"], ["cold", "Cold days"]];
+
+// ---------- names of colors (from the pixels of the piece) ----------
+const COLORS = [["Black", "#1d1d1d"], ["White", "#f6f4ef"], ["Cream", "#ece2cf"], ["Beige", "#cdb894"], ["Camel", "#b88a55"], ["Brown", "#6b4630"], ["Grey", "#8f8f8f"], ["Navy", "#1f2b4a"], ["Blue", "#4a74b8"], ["Light blue", "#a9c4e4"], ["Denim", "#5a7495"], ["Green", "#3f7a4c"], ["Khaki", "#6b6a3c"], ["Burgundy", "#6e1f2b"], ["Red", "#b8322c"], ["Pink", "#e3a3b4"], ["Yellow", "#e2c34a"], ["Orange", "#d9772f"], ["Purple", "#6c4b8a"], ["Gold", "#c9a24a"], ["Silver", "#c4c6c8"]];
+// compared the way eyes see colors (CIE Lab), so an olive coat is khaki and blue jeans are denim
+function lab(r, g, b) {
+  const f = (c) => { c /= 255; return c > 0.04045 ? ((c + 0.055) / 1.055) ** 2.4 : c / 12.92; };
+  const R = f(r), G = f(g), B = f(b), X = (R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047, Y = R * 0.2126 + G * 0.7152 + B * 0.0722, Z = (R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883;
+  const h = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  return [116 * h(Y) - 16, 500 * (h(X) - h(Y)), 200 * (h(Y) - h(Z))];
+}
+const LABS = COLORS.map((c) => lab(parseInt(c[1].slice(1, 3), 16), parseInt(c[1].slice(3, 5), 16), parseInt(c[1].slice(5, 7), 16)));
+function colorName(r, g, b) {
+  const [l, a, bb] = lab(r, g, b); let best = 0, bd = 1e9;
+  LABS.forEach(([L2, A2, B2], i) => { const d = (l - L2) ** 2 * 0.6 + (a - A2) ** 2 + (bb - B2) ** 2; if (d < bd) { bd = d; best = i; } });
+  return COLORS[best];
+}
+const colorHex = (n) => (COLORS.find((c) => c[0] === n) || ["", "#ccc"])[1];
+
+// ================= storage: everything stays on this phone (IndexedDB) =================
+const st = { profile: null, items: {}, outfits: {}, folders: {} };
+const PREFIX = { i_: "items", o_: "outfits", f_: "folders" };
+let db = null;
+function idb() {
+  if (db) return Promise.resolve(db);
+  return new Promise((res, rej) => { const r = indexedDB.open("warobe", 1); r.onupgradeneeded = () => { r.result.createObjectStore("kv"); r.result.createObjectStore("img"); }; r.onsuccess = () => { db = r.result; res(db); }; r.onerror = () => rej(r.error); });
+}
+const tx = async (store, mode, fn) => { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction(store, mode), s = t.objectStore(store); let out; const r = fn(s); if (r) r.onsuccess = () => (out = r.result); t.oncomplete = () => res(out); t.onerror = () => rej(t.error); }); };
+const getKey = (k) => (k === "profile" ? st.profile : st[PREFIX[k.slice(0, 2)]] && st[PREFIX[k.slice(0, 2)]][k.slice(2)]);
+function save(k) { const v = getKey(k); if (v) { v.updated = Date.now(); tx("kv", "readwrite", (s) => s.put(v, k)).catch(() => toast(L("Couldn't save. Is the phone full?"))); } }
+function del(k) { const n = PREFIX[k.slice(0, 2)]; if (n) delete st[n][k.slice(2)]; tx("kv", "readwrite", (s) => s.delete(k)); }
+async function loadAll() {
+  const d = await idb();
+  await new Promise((res) => { const t = d.transaction("kv").objectStore("kv").openCursor(); t.onsuccess = () => { const c = t.result; if (!c) return res(); const k = c.key; if (k === "profile") st.profile = c.value; else if (PREFIX[k.slice(0, 2)]) st[PREFIX[k.slice(0, 2)]][k.slice(2)] = c.value; c.continue(); }; t.onerror = () => res(); });
+}
+// pictures are kept as files (Blobs); the app shows them through short-lived links
+const URLS = {};
+const putImg = async (key, blob) => { await tx("img", "readwrite", (s) => s.put(blob, key)); if (URLS[key]) URL.revokeObjectURL(URLS[key]); URLS[key] = URL.createObjectURL(blob); return key; };
+const getImg = (key) => tx("img", "readonly", (s) => s.get(key));
+const delImg = (key) => { if (!key) return; if (URLS[key]) { URL.revokeObjectURL(URLS[key]); delete URLS[key]; } tx("img", "readwrite", (s) => s.delete(key)); };
+async function warmUrls(keys) { await Promise.all(keys.filter((k) => k && !URLS[k]).map(async (k) => { const b = await getImg(k); if (b) URLS[k] = URL.createObjectURL(b); })); }
+const src = (k) => URLS[k] || "";
+
+const IN_CLAUDE = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
+const live = (o) => Object.entries(o).filter(([, v]) => v && !v.deleted);
+const P = () => st.profile;
+const itemsIn = (cat) => live(st.items).filter(([, i]) => i.cat === cat).sort((a, b) => (b[1].stars || 0) - (a[1].stars || 0) || (b[1].created || 0) - (a[1].created || 0));
+
+// ---------- little helpers for the interface ----------
+function toast(m, undo) {
+  const e = $("toast"); e.textContent = m;
+  if (undo) { const b = document.createElement("button"); b.textContent = L("Undo"); b.onclick = (ev) => { ev.stopPropagation(); e.classList.remove("on"); undo(); }; e.append(b); }
+  e.classList.add("on"); clearTimeout(e._h); e._h = setTimeout(() => e.classList.remove("on"), undo ? 5000 : 2800);
+}
+const starsRO = (n) => (n ? "★".repeat(n) + `<span style="color:var(--line)">${"★".repeat(3 - n)}</span>` : "");
+const starsHTML = (n, act, id) => `<span class="stars" role="radiogroup" aria-label="${esc(L("Rating"))}">${[1, 2, 3].map((i) => `<button type="button" class="${n >= i ? "on" : ""}" data-act="${act}" data-v="${i}" ${id ? `data-id="${esc(id)}"` : ""} aria-label="${esc(LP(i, "{n} star", "{n} stars"))}">★</button>`).join("")}</span>`;
+const ICON = {
+  closet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.2a1.7 1.7 0 1 0-1.7-1.7"/><path d="M12 6.2v1.2L3.5 13a1 1 0 0 0 .5 1.8h16a1 1 0 0 0 .5-1.8L12 7.4"/><path d="M6 18.5h12"/></svg>',
+  looks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7.5h4M8 11h6M14.5 15.5l1.5 1.5 3-3.5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  hanger: '<svg viewBox="0 0 54 30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6.5a3.2 3.2 0 1 1 3 3.2v2.3"/><path d="M27 12 4 27h46z"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  gallery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="m4.5 17 4.5-4.5 3.5 3.5 2.5-2.5 4.5 4.5"/></svg>',
+  shuffle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3.5c4 0 5 10 9 10H20M17 14l3 3-3 3M4 17h3.5c1.4 0 2.4-1.2 3.2-2.8M13.3 9.8C14.1 8.2 15.1 7 16.5 7H20M17 4l3 3-3 3"/></svg>',
+  layout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="9" height="17" rx="1.5"/><rect x="15.5" y="3.5" width="4.5" height="5" rx="1"/><rect x="15.5" y="11" width="4.5" height="9.5" rx="1"/></svg>',
+  front: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2" fill="currentColor" fill-opacity=".15"/><path d="M4 15V5.5A1.5 1.5 0 0 1 5.5 4H15"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 4h4M7 7l1 13h8l1-13"/></svg>',
+  brush: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5-8.5 8.5-5-5z"/><path d="M6 13l-2 7 7-2"/></svg>',
+  week: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+};
+
+// translations (fr, es, ko) · generated from tr.json
+Object.assign(DICT, {"fr": {"({n} MB used)": "({n} Mo utilisés)", "A bit left over, or missing? Erase or restore with your finger.": "Un petit reste, ou un bout manquant ? Efface ou restaure du bout du doigt.", "A title on the image": "Un titre sur l'image", "Accessories": "Accessoires", "Add": "Ajouter", "Add a few pieces to your wardrobe first.": "Ajoute d'abord quelques pièces à ta garde-robe.", "Add a piece": "Ajouter une pièce", "Add my first piece": "Ajouter ma première pièce", "Add to": "Ajouter dans", "All": "Tous", "All year": "Toute l'année", "Arrange for me": "Arrange pour moi", "Back": "Retour", "Backup ready.": "Sauvegarde prête.", "Bags": "Sacs", "Beige": "Beige", "Belt": "Ceinture", "Black": "Noir", "Blue": "Bleu", "Blush": "Poudré", "Bracelet": "Bracelet", "Brand": "Marque", "Bringing everything back…": "Je remets tout en place…", "Brown": "Marron", "Brush": "Pinceau", "Burgundy": "Bordeaux", "Camel": "Camel", "Category": "Catégorie", "Change my photo": "Changer ma photo", "Clear": "Vider", "Close": "Fermer", "Coats & jackets": "Manteaux & vestes", "Cold days": "Jours froids", "Color": "Couleur", "Compose": "Composer", "Couldn't make the backup.": "Impossible de faire la sauvegarde.", "Couldn't save. Is the phone full?": "Impossible d'enregistrer. Le téléphone est-il plein ?", "Couldn't share. Try again.": "Partage impossible. Réessaie.", "Cream": "Crème", "Create an outfit": "Créer un outfit", "Create an outfit for this day": "Créer un outfit pour ce jour", "Create an outfit with it": "Créer un outfit avec", "Cut out": "Détourée", "Cut out without the AI (no connection). Retouch it if needed.": "Détourée sans l'IA (pas de connexion). Retouche-la si besoin.", "Cut-outs made on your phone with IMG.LY's open-source background removal.": "Détourages faits sur ton téléphone avec l'outil open source d'IMG.LY.", "Cutting out the simple way…": "Détourage simple en cours…", "Cutting out your piece…": "Je détoure ta pièce…", "Delete the folder (the outfits stay)": "Supprimer le dossier (les outfits restent)", "Delete this outfit": "Supprimer cet outfit", "Denim": "Denim", "Done": "Terminé", "Drag to move · the dark dot or two fingers to resize": "Glisse pour déplacer · le point noir ou deux doigts pour redimensionner", "Dress like you mean it.": "Habille-toi comme tu le penses.", "Dresses": "Robes", "Duplicate": "Dupliquer", "Duplicated.": "Dupliqué.", "Earrings": "Boucles d'oreilles", "Edit": "Modifier", "Edit or retouch": "Modifier ou retoucher", "Edit outfit": "Modifier l'outfit", "Erase": "Effacer", "Evening": "Soirée", "Everything stays on this phone. Make a backup from time to time: it keeps your photos too.": "Tout reste sur ce téléphone. Fais une sauvegarde de temps en temps : elle garde aussi tes photos.", "Folder": "Dossier", "Folder deleted. Your outfits are still here.": "Dossier supprimé. Tes outfits sont toujours là.", "Folders": "Dossiers", "Folders & days": "Dossiers & jours", "For beautiful photos": "Pour de belles photos", "Forgotten pieces": "Pièces oubliées", "Free. Your photos stay on your phone.": "Gratuit. Tes photos restent sur ton téléphone.", "From my photos": "Depuis mes photos", "Getting the cut-out ready (only the first time)…": "Préparation du détourage (seulement la première fois)…", "Gold": "Doré", "Good evening, {n}.": "Bonsoir, {n}.", "Good morning, {n}.": "Bonjour, {n}.", "Green": "Vert", "Grey": "Gris", "Hang it in my wardrobe": "La ranger dans ma garde-robe", "Hat & cap": "Chapeau & casquette", "Have a beautiful day. ✓": "Belle journée à toi. ✓", "Hidden": "Masqué", "Holidays": "Vacances", "Hung in your wardrobe. ✓": "Rangée dans ta garde-robe. ✓", "I'm wearing it today": "Je le porte aujourd'hui", "Image saved.": "Image enregistrée.", "In outfits": "Dans des outfits", "Inspire me": "Inspire-moi", "Khaki": "Kaki", "Knitwear": "Mailles & pulls", "Language": "Langue", "Lay the piece flat or hang it, on a plain background, in daylight. Fill the frame, avoid shadows. That's all.": "Pose la pièce à plat ou suspends-la, sur un fond uni, à la lumière du jour. Remplis le cadre, évite les ombres. C'est tout.", "Light blue": "Bleu ciel", "Linen": "Lin", "Most worn": "Les plus portées", "My data": "Mes données", "My outfit · composed with WAROBE": "Mon outfit · composé avec WAROBE", "My outfits": "Mes outfits", "My profile": "Mon profil", "My rating": "Ma note", "My wardrobe": "Ma garde-robe", "My wardrobe in short": "Ma garde-robe en bref", "My week": "Ma semaine", "Name": "Nom", "Navy": "Bleu marine", "Necklace": "Collier", "New folder": "Nouveau dossier", "New outfit": "Nouvel outfit", "New piece": "Nouvelle pièce", "Next week": "Semaine prochaine", "Night": "Nuit", "No outfits yet.": "Pas encore d'outfit.", "None": "Aucun", "Not worn for two months. Give them a new chance, or a new home.": "Pas portées depuis deux mois. Donne-leur une nouvelle chance, ou une nouvelle maison.", "Not yet": "Pas encore", "Note": "Note", "Nothing in this folder yet.": "Rien dans ce dossier pour l'instant.", "Nothing left of the piece. Restore it a little.": "Il ne reste rien de la pièce. Restaure-la un peu.", "Open my wardrobe": "Ouvrir ma garde-robe", "Optional": "Facultatif", "Or choose one of your outfits": "Ou choisis un de tes outfits", "Orange": "Orange", "Other": "Autre", "Outfit": "Outfit", "Outfit deleted.": "Outfit supprimé.", "Outfit saved. ✓": "Outfit enregistré. ✓", "Outfits": "Outfits", "Pieces": "Pièces", "Pink": "Rose", "Plan it this week": "Le prévoir cette semaine", "Planned": "Prévu", "Planned. ✓": "Prévu. ✓", "Preparing your backup…": "Je prépare ta sauvegarde…", "Previous week": "Semaine précédente", "Purple": "Violet", "Rating": "Note", "Red": "Rouge", "Remove": "Retirer", "Remove from my wardrobe": "Retirer de ma garde-robe", "Removed from your wardrobe.": "Retirée de ta garde-robe.", "Rename or delete this folder": "Renommer ou supprimer ce dossier", "Restore": "Restaurer", "Restore a backup": "Restaurer une sauvegarde", "Retouch": "Retouche", "Ring": "Bague", "Sage": "Sauge", "Sand": "Sable", "Save": "Enregistrer", "Save a backup": "Faire une sauvegarde", "Save the outfit": "Enregistrer l'outfit", "Saved.": "Enregistré.", "Scarf": "Écharpe & foulard", "Season": "Saison", "Settings": "Réglages", "Share": "Partager", "Shoes": "Chaussures", "Shown": "Affiché", "Silver": "Argenté", "Size, where it's from, how to wash it…": "Taille, d'où elle vient, comment la laver…", "Skip this photo": "Passer cette photo", "Start over": "Recommencer", "Sunglasses & glasses": "Lunettes", "Swipe the rails below to dress the board.": "Fais glisser les rails ci-dessous pour habiller la planche.", "Swipe through your wardrobe and put a look together.": "Fais défiler ta garde-robe et compose un look.", "Take a photo": "Prendre une photo", "Take a photo of a piece of clothing: WAROBE cuts it out and hangs it here.": "Prends un vêtement en photo : WAROBE le détoure et le suspend ici.", "Tap a piece to move it, resize it or bring it forward.": "Touche une pièce pour la déplacer, la redimensionner ou la mettre devant.", "Tell me your first name first.": "Dis-moi d'abord ton prénom.", "The original photo isn't here anymore.": "La photo d'origine n'est plus là.", "This file isn't a WAROBE backup.": "Ce fichier n'est pas une sauvegarde WAROBE.", "This photo can't be opened. Try a JPEG or PNG.": "Impossible d'ouvrir cette photo. Essaie un JPEG ou un PNG.", "This week": "Cette semaine", "To the back": "Derrière", "To the front": "Devant", "Tops & shirts": "Hauts & chemises", "Trousers & skirts": "Pantalons & jupes", "Type": "Type", "Undo": "Annuler", "Untitled": "Sans titre", "Version {v}": "Version {v}", "Wardrobe": "Garde-robe", "Warm days": "Jours chauds", "Watch": "Montre", "Week of {d}": "Semaine du {d}", "Weekend": "Week-end", "White": "Blanc", "Whole photo": "Photo entière", "Work": "Travail", "Worn": "Portée", "Worn today ✓": "Porté aujourd'hui ✓", "Yellow": "Jaune", "You can choose several photos at once.": "Tu peux choisir plusieurs photos d'un coup.", "Your first name": "Ton prénom", "Your first outfit is waiting.": "Ton premier outfit t'attend.", "Your wardrobe is back. ✓": "Ta garde-robe est de retour. ✓", "Your wardrobe is waiting.": "Ta garde-robe t'attend.", "Your wardrobe, in your pocket.": "Ta garde-robe, dans ta poche.", "e.g. Evening, Holidays, Office": "ex. Soirée, Vacances, Bureau", "e.g. Less trends, more class.": "ex. Moins de tendances, plus de classe.", "e.g. Sunday brunch": "ex. Brunch du dimanche", "e.g. Timeless style": "ex. Style intemporel", "e.g. Wide-leg jeans": "ex. Jean large", "favourites ★★★": "coups de cœur ★★★", "outfits": "outfits", "pieces": "pièces", "tap to add": "touche pour ajouter", "worn {n} time": "porté {n} fois", "worn {n} times": "porté {n} fois", "{n} piece": "{n} pièce", "{n} pieces": "{n} pièces", "{n} star": "{n} étoile", "{n} stars": "{n} étoiles", "{n} time": "{n} fois", "{n} times": "{n} fois", "{n} · composed with WAROBE": "{n} · composé avec WAROBE", "★ I like it · ★★ I love it · ★★★ a favourite": "★ je l'aime bien · ★★ je l'adore · ★★★ coup de cœur", "Sharing works in the installed WAROBE app.": "Le partage fonctionne dans l'app WAROBE installée.", "Backups work in the installed WAROBE app.": "Les sauvegardes fonctionnent dans l'app WAROBE installée.", "Source code (AGPL)": "Code source (AGPL)"}, "es": {"({n} MB used)": "({n} MB usados)", "A bit left over, or missing? Erase or restore with your finger.": "¿Sobra algo, o falta un trozo? Borra o restaura con el dedo.", "A title on the image": "Un título en la imagen", "Accessories": "Accesorios", "Add": "Añadir", "Add a few pieces to your wardrobe first.": "Primero añade algunas prendas a tu armario.", "Add a piece": "Añadir una prenda", "Add my first piece": "Añadir mi primera prenda", "Add to": "Añadir a", "All": "Todos", "All year": "Todo el año", "Arrange for me": "Ordénalo por mí", "Back": "Atrás", "Backup ready.": "Copia lista.", "Bags": "Bolsos", "Beige": "Beige", "Belt": "Cinturón", "Black": "Negro", "Blue": "Azul", "Blush": "Rosa empolvado", "Bracelet": "Pulsera", "Brand": "Marca", "Bringing everything back…": "Recuperándolo todo…", "Brown": "Marrón", "Brush": "Pincel", "Burgundy": "Burdeos", "Camel": "Camel", "Category": "Categoría", "Change my photo": "Cambiar mi foto", "Clear": "Vaciar", "Close": "Cerrar", "Coats & jackets": "Abrigos y chaquetas", "Cold days": "Días fríos", "Color": "Color", "Compose": "Componer", "Couldn't make the backup.": "No se pudo hacer la copia.", "Couldn't save. Is the phone full?": "No se pudo guardar. ¿El teléfono está lleno?", "Couldn't share. Try again.": "No se pudo compartir. Inténtalo de nuevo.", "Cream": "Crema", "Create an outfit": "Crear un outfit", "Create an outfit for this day": "Crear un outfit para este día", "Create an outfit with it": "Crear un outfit con ella", "Cut out": "Recortada", "Cut out without the AI (no connection). Retouch it if needed.": "Recortada sin la IA (sin conexión). Retócala si hace falta.", "Cut-outs made on your phone with IMG.LY's open-source background removal.": "Recortes hechos en tu teléfono con la herramienta de código abierto de IMG.LY.", "Cutting out the simple way…": "Recortando de forma sencilla…", "Cutting out your piece…": "Recortando tu prenda…", "Delete the folder (the outfits stay)": "Eliminar la carpeta (los outfits se quedan)", "Delete this outfit": "Eliminar este outfit", "Denim": "Denim", "Done": "Listo", "Drag to move · the dark dot or two fingers to resize": "Arrastra para mover · el punto negro o dos dedos para cambiar el tamaño", "Dress like you mean it.": "Vístete como lo sientes.", "Dresses": "Vestidos", "Duplicate": "Duplicar", "Duplicated.": "Duplicado.", "Earrings": "Pendientes", "Edit": "Editar", "Edit or retouch": "Editar o retocar", "Edit outfit": "Editar el outfit", "Erase": "Borrar", "Evening": "Noche", "Everything stays on this phone. Make a backup from time to time: it keeps your photos too.": "Todo se queda en este teléfono. Haz una copia de vez en cuando: también guarda tus fotos.", "Folder": "Carpeta", "Folder deleted. Your outfits are still here.": "Carpeta eliminada. Tus outfits siguen aquí.", "Folders": "Carpetas", "Folders & days": "Carpetas y días", "For beautiful photos": "Para fotos bonitas", "Forgotten pieces": "Prendas olvidadas", "Free. Your photos stay on your phone.": "Gratis. Tus fotos se quedan en tu teléfono.", "From my photos": "Desde mis fotos", "Getting the cut-out ready (only the first time)…": "Preparando el recorte (solo la primera vez)…", "Gold": "Dorado", "Good evening, {n}.": "Buenas noches, {n}.", "Good morning, {n}.": "Buenos días, {n}.", "Green": "Verde", "Grey": "Gris", "Hang it in my wardrobe": "Colgarla en mi armario", "Hat & cap": "Sombrero y gorra", "Have a beautiful day. ✓": "Que tengas un día precioso. ✓", "Hidden": "Oculto", "Holidays": "Vacaciones", "Hung in your wardrobe. ✓": "Colgada en tu armario. ✓", "I'm wearing it today": "Lo llevo hoy", "Image saved.": "Imagen guardada.", "In outfits": "En outfits", "Inspire me": "Inspírame", "Khaki": "Caqui", "Knitwear": "Punto y jerséis", "Language": "Idioma", "Lay the piece flat or hang it, on a plain background, in daylight. Fill the frame, avoid shadows. That's all.": "Pon la prenda plana o colgada, sobre un fondo liso, con luz de día. Llena el encuadre y evita las sombras. Eso es todo.", "Light blue": "Azul claro", "Linen": "Lino", "Most worn": "Las más usadas", "My data": "Mis datos", "My outfit · composed with WAROBE": "Mi outfit · compuesto con WAROBE", "My outfits": "Mis outfits", "My profile": "Mi perfil", "My rating": "Mi nota", "My wardrobe": "Mi armario", "My wardrobe in short": "Mi armario en resumen", "My week": "Mi semana", "Name": "Nombre", "Navy": "Azul marino", "Necklace": "Collar", "New folder": "Nueva carpeta", "New outfit": "Nuevo outfit", "New piece": "Nueva prenda", "Next week": "La semana que viene", "Night": "Noche", "No outfits yet.": "Aún no hay outfits.", "None": "Ninguno", "Not worn for two months. Give them a new chance, or a new home.": "Sin usar desde hace dos meses. Dales una nueva oportunidad, o un nuevo hogar.", "Not yet": "Todavía no", "Note": "Nota", "Nothing in this folder yet.": "Aún no hay nada en esta carpeta.", "Nothing left of the piece. Restore it a little.": "No queda nada de la prenda. Restáurala un poco.", "Open my wardrobe": "Abrir mi armario", "Optional": "Opcional", "Or choose one of your outfits": "O elige uno de tus outfits", "Orange": "Naranja", "Other": "Otro", "Outfit": "Outfit", "Outfit deleted.": "Outfit eliminado.", "Outfit saved. ✓": "Outfit guardado. ✓", "Outfits": "Outfits", "Pieces": "Prendas", "Pink": "Rosa", "Plan it this week": "Planearlo esta semana", "Planned": "Planeado", "Planned. ✓": "Planeado. ✓", "Preparing your backup…": "Preparando tu copia…", "Previous week": "Semana anterior", "Purple": "Morado", "Rating": "Nota", "Red": "Rojo", "Remove": "Quitar", "Remove from my wardrobe": "Quitar de mi armario", "Removed from your wardrobe.": "Quitada de tu armario.", "Rename or delete this folder": "Renombrar o eliminar esta carpeta", "Restore": "Restaurar", "Restore a backup": "Restaurar una copia", "Retouch": "Retoque", "Ring": "Anillo", "Sage": "Salvia", "Sand": "Arena", "Save": "Guardar", "Save a backup": "Hacer una copia", "Save the outfit": "Guardar el outfit", "Saved.": "Guardado.", "Scarf": "Bufanda y pañuelo", "Season": "Temporada", "Settings": "Ajustes", "Share": "Compartir", "Shoes": "Zapatos", "Shown": "Visible", "Silver": "Plateado", "Size, where it's from, how to wash it…": "Talla, de dónde viene, cómo lavarla…", "Skip this photo": "Saltar esta foto", "Start over": "Empezar de nuevo", "Sunglasses & glasses": "Gafas", "Swipe the rails below to dress the board.": "Desliza los rieles de abajo para vestir el tablero.", "Swipe through your wardrobe and put a look together.": "Recorre tu armario y crea un look.", "Take a photo": "Hacer una foto", "Take a photo of a piece of clothing: WAROBE cuts it out and hangs it here.": "Haz una foto de una prenda: WAROBE la recorta y la cuelga aquí.", "Tap a piece to move it, resize it or bring it forward.": "Toca una prenda para moverla, cambiar su tamaño o ponerla delante.", "Tell me your first name first.": "Primero dime tu nombre.", "The original photo isn't here anymore.": "La foto original ya no está.", "This file isn't a WAROBE backup.": "Este archivo no es una copia de WAROBE.", "This photo can't be opened. Try a JPEG or PNG.": "No se puede abrir esta foto. Prueba con un JPEG o PNG.", "This week": "Esta semana", "To the back": "Atrás", "To the front": "Delante", "Tops & shirts": "Tops y camisas", "Trousers & skirts": "Pantalones y faldas", "Type": "Tipo", "Undo": "Deshacer", "Untitled": "Sin título", "Version {v}": "Versión {v}", "Wardrobe": "Armario", "Warm days": "Días cálidos", "Watch": "Reloj", "Week of {d}": "Semana del {d}", "Weekend": "Fin de semana", "White": "Blanco", "Whole photo": "Foto entera", "Work": "Trabajo", "Worn": "Usada", "Worn today ✓": "Usado hoy ✓", "Yellow": "Amarillo", "You can choose several photos at once.": "Puedes elegir varias fotos a la vez.", "Your first name": "Tu nombre", "Your first outfit is waiting.": "Tu primer outfit te espera.", "Your wardrobe is back. ✓": "Tu armario ha vuelto. ✓", "Your wardrobe is waiting.": "Tu armario te espera.", "Your wardrobe, in your pocket.": "Tu armario, en tu bolsillo.", "e.g. Evening, Holidays, Office": "p. ej. Noche, Vacaciones, Oficina", "e.g. Less trends, more class.": "p. ej. Menos tendencias, más clase.", "e.g. Sunday brunch": "p. ej. Brunch del domingo", "e.g. Timeless style": "p. ej. Estilo atemporal", "e.g. Wide-leg jeans": "p. ej. Vaqueros anchos", "favourites ★★★": "favoritas ★★★", "outfits": "outfits", "pieces": "prendas", "tap to add": "toca para añadir", "worn {n} time": "usado {n} vez", "worn {n} times": "usado {n} veces", "{n} piece": "{n} prenda", "{n} pieces": "{n} prendas", "{n} star": "{n} estrella", "{n} stars": "{n} estrellas", "{n} time": "{n} vez", "{n} times": "{n} veces", "{n} · composed with WAROBE": "{n} · compuesto con WAROBE", "★ I like it · ★★ I love it · ★★★ a favourite": "★ me gusta · ★★ me encanta · ★★★ favorita", "Sharing works in the installed WAROBE app.": "Compartir funciona en la app WAROBE instalada.", "Backups work in the installed WAROBE app.": "Las copias funcionan en la app WAROBE instalada.", "Source code (AGPL)": "Código fuente (AGPL)"}, "ko": {"({n} MB used)": "({n}MB 사용 중)", "A bit left over, or missing? Erase or restore with your finger.": "조금 남았거나 빠졌나요? 손가락으로 지우거나 되살리세요.", "A title on the image": "이미지에 제목", "Accessories": "액세서리", "Add": "추가", "Add a few pieces to your wardrobe first.": "먼저 옷장에 옷을 몇 벌 추가하세요.", "Add a piece": "옷 추가", "Add my first piece": "첫 옷 추가하기", "Add to": "추가할 곳", "All": "전체", "All year": "사계절", "Arrange for me": "자동 배치", "Back": "뒤로", "Backup ready.": "백업 완료.", "Bags": "가방", "Beige": "베이지", "Belt": "벨트", "Black": "블랙", "Blue": "블루", "Blush": "블러시", "Bracelet": "팔찌", "Brand": "브랜드", "Bringing everything back…": "모두 되돌리는 중…", "Brown": "브라운", "Brush": "브러시", "Burgundy": "버건디", "Camel": "카멜", "Category": "카테고리", "Change my photo": "내 사진 바꾸기", "Clear": "비우기", "Close": "닫기", "Coats & jackets": "코트 & 재킷", "Cold days": "추운 날", "Color": "색상", "Compose": "구성하기", "Couldn't make the backup.": "백업을 만들 수 없어요.", "Couldn't save. Is the phone full?": "저장할 수 없어요. 휴대폰 용량이 가득 찼나요?", "Couldn't share. Try again.": "공유할 수 없어요. 다시 시도하세요.", "Cream": "크림", "Create an outfit": "코디 만들기", "Create an outfit for this day": "이날의 코디 만들기", "Create an outfit with it": "이 옷으로 코디 만들기", "Cut out": "누끼", "Cut out without the AI (no connection). Retouch it if needed.": "AI 없이 누끼를 땄어요(연결 없음). 필요하면 다듬어 주세요.", "Cut-outs made on your phone with IMG.LY's open-source background removal.": "누끼는 IMG.LY의 오픈소스 배경 제거로 휴대폰에서 만들어져요.", "Cutting out the simple way…": "간단한 방식으로 누끼 따는 중…", "Cutting out your piece…": "옷의 누끼를 따는 중…", "Delete the folder (the outfits stay)": "폴더 삭제(코디는 남아요)", "Delete this outfit": "이 코디 삭제", "Denim": "데님", "Done": "완료", "Drag to move · the dark dot or two fingers to resize": "끌어서 이동 · 검은 점이나 두 손가락으로 크기 조절", "Dress like you mean it.": "나답게 입자.", "Dresses": "원피스", "Duplicate": "복제", "Duplicated.": "복제했어요.", "Earrings": "귀걸이", "Edit": "편집", "Edit or retouch": "편집 또는 다듬기", "Edit outfit": "코디 편집", "Erase": "지우기", "Evening": "저녁", "Everything stays on this phone. Make a backup from time to time: it keeps your photos too.": "모든 것이 이 휴대폰에 저장돼요. 가끔 백업하세요: 사진도 함께 저장돼요.", "Folder": "폴더", "Folder deleted. Your outfits are still here.": "폴더를 삭제했어요. 코디는 그대로 있어요.", "Folders": "폴더", "Folders & days": "폴더 & 날짜", "For beautiful photos": "예쁜 사진을 위해", "Forgotten pieces": "잊힌 옷", "Free. Your photos stay on your phone.": "무료. 사진은 휴대폰에만 남아요.", "From my photos": "내 사진에서", "Getting the cut-out ready (only the first time)…": "누끼 준비 중(처음 한 번만)…", "Gold": "골드", "Good evening, {n}.": "좋은 저녁이에요, {n}님.", "Good morning, {n}.": "좋은 하루예요, {n}님.", "Green": "그린", "Grey": "그레이", "Hang it in my wardrobe": "내 옷장에 걸기", "Hat & cap": "모자", "Have a beautiful day. ✓": "멋진 하루 보내세요. ✓", "Hidden": "숨김", "Holidays": "휴가", "Hung in your wardrobe. ✓": "옷장에 걸었어요. ✓", "I'm wearing it today": "오늘 입어요", "Image saved.": "이미지를 저장했어요.", "In outfits": "코디에 사용", "Inspire me": "추천해 줘", "Khaki": "카키", "Knitwear": "니트", "Language": "언어", "Lay the piece flat or hang it, on a plain background, in daylight. Fill the frame, avoid shadows. That's all.": "옷을 평평하게 놓거나 걸어서, 단색 배경에 자연광으로 찍으세요. 화면을 채우고 그림자는 피하세요. 그게 다예요.", "Light blue": "하늘색", "Linen": "린넨", "Most worn": "가장 많이 입은 옷", "My data": "내 데이터", "My outfit · composed with WAROBE": "내 코디 · WAROBE로 완성", "My outfits": "내 코디", "My profile": "내 프로필", "My rating": "내 평점", "My wardrobe": "내 옷장", "My wardrobe in short": "옷장 요약", "My week": "나의 한 주", "Name": "이름", "Navy": "네이비", "Necklace": "목걸이", "New folder": "새 폴더", "New outfit": "새 코디", "New piece": "새 옷", "Next week": "다음 주", "Night": "밤", "No outfits yet.": "아직 코디가 없어요.", "None": "없음", "Not worn for two months. Give them a new chance, or a new home.": "두 달 동안 입지 않았어요. 새 기회를 주거나 새 주인을 찾아 주세요.", "Not yet": "아직", "Note": "메모", "Nothing in this folder yet.": "이 폴더는 아직 비어 있어요.", "Nothing left of the piece. Restore it a little.": "옷이 남아 있지 않아요. 조금 되살려 주세요.", "Open my wardrobe": "내 옷장 열기", "Optional": "선택", "Or choose one of your outfits": "또는 내 코디에서 고르기", "Orange": "오렌지", "Other": "기타", "Outfit": "코디", "Outfit deleted.": "코디를 삭제했어요.", "Outfit saved. ✓": "코디를 저장했어요. ✓", "Outfits": "코디", "Pieces": "옷", "Pink": "핑크", "Plan it this week": "이번 주에 계획하기", "Planned": "계획됨", "Planned. ✓": "계획했어요. ✓", "Preparing your backup…": "백업 준비 중…", "Previous week": "지난주", "Purple": "퍼플", "Rating": "평점", "Red": "레드", "Remove": "빼기", "Remove from my wardrobe": "옷장에서 빼기", "Removed from your wardrobe.": "옷장에서 뺐어요.", "Rename or delete this folder": "폴더 이름 바꾸기 또는 삭제", "Restore": "되살리기", "Restore a backup": "백업 복원", "Retouch": "다듬기", "Ring": "반지", "Sage": "세이지", "Sand": "샌드", "Save": "저장", "Save a backup": "백업하기", "Save the outfit": "코디 저장", "Saved.": "저장했어요.", "Scarf": "스카프", "Season": "계절", "Settings": "설정", "Share": "공유", "Shoes": "신발", "Shown": "표시", "Silver": "실버", "Size, where it's from, how to wash it…": "사이즈, 산 곳, 세탁 방법…", "Skip this photo": "이 사진 건너뛰기", "Start over": "처음부터", "Sunglasses & glasses": "안경 & 선글라스", "Swipe the rails below to dress the board.": "아래 행거를 밀어서 보드를 채워 보세요.", "Swipe through your wardrobe and put a look together.": "옷장을 넘기며 룩을 만들어 보세요.", "Take a photo": "사진 찍기", "Take a photo of a piece of clothing: WAROBE cuts it out and hangs it here.": "옷을 찍으면 WAROBE가 누끼를 따서 여기에 걸어 둬요.", "Tap a piece to move it, resize it or bring it forward.": "옷을 눌러 이동, 크기 조절, 앞으로 가져오기를 하세요.", "Tell me your first name first.": "먼저 이름을 알려 주세요.", "The original photo isn't here anymore.": "원본 사진이 더 이상 없어요.", "This file isn't a WAROBE backup.": "WAROBE 백업 파일이 아니에요.", "This photo can't be opened. Try a JPEG or PNG.": "이 사진을 열 수 없어요. JPEG나 PNG로 시도해 보세요.", "This week": "이번 주", "To the back": "뒤로 보내기", "To the front": "앞으로 가져오기", "Tops & shirts": "상의 & 셔츠", "Trousers & skirts": "바지 & 스커트", "Type": "종류", "Undo": "되돌리기", "Untitled": "제목 없음", "Version {v}": "버전 {v}", "Wardrobe": "옷장", "Warm days": "따뜻한 날", "Watch": "시계", "Week of {d}": "{d} 주", "Weekend": "주말", "White": "화이트", "Whole photo": "사진 전체", "Work": "출근", "Worn": "착용", "Worn today ✓": "오늘 입음 ✓", "Yellow": "옐로", "You can choose several photos at once.": "여러 장을 한 번에 고를 수 있어요.", "Your first name": "이름", "Your first outfit is waiting.": "첫 코디가 기다리고 있어요.", "Your wardrobe is back. ✓": "옷장이 돌아왔어요. ✓", "Your wardrobe is waiting.": "옷장이 기다리고 있어요.", "Your wardrobe, in your pocket.": "내 옷장을 주머니 속에.", "e.g. Evening, Holidays, Office": "예: 저녁, 휴가, 출근", "e.g. Less trends, more class.": "예: 유행보다 클래스.", "e.g. Sunday brunch": "예: 일요일 브런치", "e.g. Timeless style": "예: 타임리스 스타일", "e.g. Wide-leg jeans": "예: 와이드 청바지", "favourites ★★★": "최애 ★★★", "outfits": "코디", "pieces": "옷", "tap to add": "눌러서 추가", "worn {n} time": "{n}번 입음", "worn {n} times": "{n}번 입음", "{n} piece": "옷 {n}벌", "{n} pieces": "옷 {n}벌", "{n} star": "별 {n}개", "{n} stars": "별 {n}개", "{n} time": "{n}번", "{n} times": "{n}번", "{n} · composed with WAROBE": "{n} · WAROBE로 완성", "★ I like it · ★★ I love it · ★★★ a favourite": "★ 좋아요 · ★★ 정말 좋아요 · ★★★ 최애", "Sharing works in the installed WAROBE app.": "공유는 설치된 WAROBE 앱에서 할 수 있어요.", "Backups work in the installed WAROBE app.": "백업은 설치된 WAROBE 앱에서 할 수 있어요.", "Source code (AGPL)": "소스 코드(AGPL)"}});
+
+// ================= app shell =================
+let tab = "closet", sheet = null, full = null;
+const TABS = [["closet", "Wardrobe"], ["looks", "Outfits"]];
+function render() {
+  const p = P();
+  if (!p || !p.started) { $("app").innerHTML = vWelcome(); $("tabs").hidden = true; return; }
+  $("app").innerHTML = tab === "closet" ? vCloset() : tab === "looks" ? vLooks() : vProfile();
+  $("tabs").hidden = !!full;
+  $("tabs").innerHTML = `<button class="tab ${tab === "closet" ? "on" : ""}" data-act="go" data-t="closet">${ICON.closet}${esc(L("Wardrobe"))}</button>
+   <button class="tab plus" data-act="plus" aria-label="${esc(L("Add"))}">${ICON.plus}</button>
+   <button class="tab ${tab === "looks" ? "on" : ""}" data-act="go" data-t="looks">${ICON.looks}${esc(L("Outfits"))}</button>`;
+  if (tab === "closet") document.querySelectorAll(".track").forEach(setupRail);
+  if (tab === "looks") afterLooks();
+}
+function go(t) {
+  const order = ["closet", "looks", "profile"], dir = order.indexOf(t) >= order.indexOf(tab) ? 1 : -1, same = t === tab;
+  tab = t; render(); window.scrollTo({ top: 0 });
+  if (!same && !matchMedia("(prefers-reduced-motion: reduce)").matches) $("app").animate([{ transform: `translateX(${dir * 40}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: "cubic-bezier(.2,.8,.2,1)" });
+}
+const topbar = (left) => `<div class="top">${left || `<img class="wm" src="wordmark.png" alt="WAROBE">`}<button class="avatar" data-act="go" data-t="profile" aria-label="${esc(L("My profile"))}" style="${P().photo && src(P().photo) ? `background-image:url('${src(P().photo)}')` : ""}">${P().photo && src(P().photo) ? "" : esc((P().name || "·")[0].toUpperCase())}</button></div>`;
+
+function openSheet(html, s) { sheet = s || {}; $("sheet").innerHTML = html; $("scrim").hidden = false; $("sheet").scrollTop = 0; }
+function closeSheet() { sheet = null; $("scrim").hidden = true; $("sheet").innerHTML = ""; }
+$("scrim").addEventListener("click", (e) => { if (e.target === $("scrim")) closeSheet(); });
+
+// ================= welcome =================
+function vWelcome() {
+  const p = P() || {};
+  return `<div class="welcome fade"><img class="wm" src="wordmark.png" alt="WAROBE">
+   <p class="center serif it" style="font:italic 26px/1.2 var(--serif);margin:0 0 34px">${esc(L("Your wardrobe, in your pocket."))}</p>
+   <div class="field"><label for="nm">${esc(L("Your first name"))}</label><input class="in" id="nm" value="${esc(p.name || "")}" autocomplete="given-name" enterkeyhint="done"></div>
+   <div class="field"><label>${esc(L("Language"))}</label><div class="seg">${Object.entries(LANGS).map(([k, n]) => `<button class="${LANG === k ? "on" : ""}" data-act="lang" data-v="${k}">${n}</button>`).join("")}</div></div>
+   <button class="btn primary wide" data-act="begin" style="margin-top:10px">${esc(L("Open my wardrobe"))}</button>
+   <p class="small muted center" style="margin-top:18px">${esc(L("Free. Your photos stay on your phone."))}</p></div>`;
+}
+
+// ================= the wardrobe =================
+function vCloset() {
+  const all = live(st.items), cats = CATS.filter(([k]) => itemsIn(k).length);
+  const hello = new Date().getHours() < 18 ? L("Good morning, {n}.", { n: P().name }) : L("Good evening, {n}.", { n: P().name });
+  if (!all.length) return `${topbar()}<div class="pad fade"><p class="kicker" style="margin-top:18px">${esc(L("My wardrobe"))}</p><h1>${esc(hello)}</h1></div>
+   <div class="empty fade"><div style="width:120px;margin:10px auto 18px;color:var(--muted)">${ICON.hanger}</div><p class="h">${esc(L("Your wardrobe is waiting."))}</p>
+   <p class="muted" style="max-width:320px;margin:0 auto 22px">${esc(L("Take a photo of a piece of clothing: WAROBE cuts it out and hangs it here."))}</p>
+   <button class="btn primary" data-act="add-item">${esc(L("Add my first piece"))}</button>
+   <div class="card" style="text-align:left;margin:30px 0 0"><p class="kicker" style="margin-bottom:10px">${esc(L("For beautiful photos"))}</p><p class="small" style="margin:0;line-height:1.6">${esc(L("Lay the piece flat or hang it, on a plain background, in daylight. Fill the frame, avoid shadows. That's all."))}</p></div></div>`;
+  return `${topbar()}<div class="pad fade"><p class="kicker" style="margin-top:18px">${esc(L("My wardrobe"))} · ${esc(LP(all.length, "{n} piece", "{n} pieces"))}</p><h1>${esc(hello)}</h1></div>
+   <div class="pad fade" style="margin-top:10px"><div class="chips scroll">${cats.map(([k, n]) => `<button class="chip" data-act="jump" data-k="${k}">${esc(L(n))} <span class="muted">${itemsIn(k).length}</span></button>`).join("")}</div></div>
+   ${cats.map(([k, n, kind]) => `<section class="sec fade" id="sec-${k}"><div class="sec-h"><h3>${esc(L(n))}<span>${itemsIn(k).length}</span></h3></div>
+     <div class="rail ${kind === "shelf" ? "shelf" : ""}"><div class="track" data-cat="${k}">${itemsIn(k).map(([id, it]) => hangHTML(id, it)).join("")}<button class="addcard" data-act="add-item" data-cat="${k}" aria-label="${esc(L("Add"))}"><i>+</i></button></div></div>
+     <div class="cap" id="cap-${k}"></div></section>`).join("")}
+   ${CATS.filter(([k]) => !itemsIn(k).length).length ? `<div class="pad" style="margin-top:26px"><p class="kicker" style="margin-bottom:10px">${esc(L("Add to"))}</p><div class="chips">${CATS.filter(([k]) => !itemsIn(k).length).map(([k, n]) => `<button class="chip" data-act="add-item" data-cat="${k}">+ ${esc(L(n))}</button>`).join("")}</div></div>` : ""}
+   <p class="center muted it" style="font:italic 17px var(--serif);margin:40px 0 0">${esc(L("Dress like you mean it."))}</p>`;
+}
+const hangHTML = (id, it) => `<button class="hang" data-act="item" data-id="${esc(id)}" aria-label="${esc(it.name || L(CAT[it.cat].n))}"><span class="hk">${ICON.hanger}</span><span class="pc"><img src="${esc(src(it.img))}" alt="" loading="lazy" decoding="async"></span></button>`;
+
+// the rails turn like real hangers when you swipe
+function setupRail(track) {
+  const kids = [...track.children], cat = track.dataset.cat, cap = $("cap-" + cat), shelf = CAT[cat].s === "shelf";
+  let raf = 0, lastId = null;
+  const paint = () => {
+    raf = 0; const mid = track.scrollLeft + track.clientWidth / 2;
+    let best = null, bd = 1e9;
+    kids.forEach((k) => {
+      const c = k.offsetLeft + k.offsetWidth / 2, d = (c - mid) / k.offsetWidth, a = Math.min(Math.abs(d), 2.4);
+      if (Math.abs(d) < bd) { bd = Math.abs(d); best = k; }
+      k.style.transform = `translateZ(${-a * 70}px) rotateY(${shelf ? -d * 10 : Math.max(-55, Math.min(55, -d * 34))}deg) scale(${1 - Math.min(a, 1.6) * 0.1})`;
+      k.style.opacity = String(Math.max(0.35, 1 - a * 0.28));
+    });
+    const id = best && best.dataset.id;
+    if (cap && id !== lastId) { lastId = id; const it = id && st.items[id]; cap.innerHTML = it ? `<b>${esc(it.name || (it.color ? L(it.color) : "") || "·")}</b><span>${[it.brand, it.name && it.color ? L(it.color) : ""].filter(Boolean).map(esc).join(" · ")}${it.stars ? ` <span class="stars ro">${starsRO(it.stars)}</span>` : ""}</span>` : `<span>${esc(L("Add a piece"))}</span>`; }
+  };
+  track.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
+  paint();
+}
+// tapping a hanger on the side brings it to the middle; tapping the middle one opens it
+function hangTap(el) {
+  const track = el.parentNode, mid = track.scrollLeft + track.clientWidth / 2, c = el.offsetLeft + el.offsetWidth / 2;
+  if (Math.abs(c - mid) > el.offsetWidth / 2) { track.scrollTo({ left: c - track.clientWidth / 2, behavior: "smooth" }); return false; }
+  buzz(6); return true;
+}
+
+// ================= one piece =================
+function sheetItem(id) {
+  const it = st.items[id]; if (!it) return;
+  const worn = it.worn || [], uses = live(st.outfits).filter(([, o]) => (o.pieces || []).some((p) => p.id === id)).length;
+  openSheet(`<div class="sheet-h"><p class="kicker">${esc(L(CAT[it.cat].n))}${it.cat === "acc" && it.sub ? " · " + esc(L((ACC.find((a) => a[0] === it.sub) || ACC[9])[1])) : ""}</p><button class="icb" data-act="close" aria-label="${esc(L("Close"))}">${ICON.close}</button></div>
+   <div class="photo" style="aspect-ratio:1"><img src="${esc(src(it.img))}" alt=""></div>
+   <div class="row" style="margin:16px 0 4px;align-items:flex-start"><div class="grow"><h2>${esc(it.name || L(CAT[it.cat].n))}</h2>${it.brand ? `<p class="muted" style="margin:4px 0 0">${esc(it.brand)}</p>` : ""}</div>${starsHTML(it.stars || 0, "item-star", id)}</div>
+   <dl class="kv">${it.color ? `<dt>${esc(L("Color"))}</dt><dd><span class="dotc" style="background:${esc(colorHex(it.color))}"></span> ${esc(L(it.color))}</dd>` : ""}
+    <dt>${esc(L("Season"))}</dt><dd>${esc(L((SEASONS.find((s) => s[0] === (it.season || "all")) || SEASONS[0])[1]))}</dd>
+    <dt>${esc(L("In outfits"))}</dt><dd>${uses}</dd>
+    <dt>${esc(L("Worn"))}</dt><dd>${worn.length ? esc(LP(worn.length, "{n} time", "{n} times")) + " · " + esc(fmtD(parse(worn[worn.length - 1]), { day: "numeric", month: "short" })) : esc(L("Not yet"))}</dd></dl>
+   ${it.note ? `<p class="small" style="background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 16px">${esc(it.note)}</p>` : ""}
+   <button class="btn primary wide" data-act="build-with" data-id="${esc(id)}">${esc(L("Create an outfit with it"))}</button>
+   <button class="btn wide" data-act="item-edit" data-id="${esc(id)}" style="margin-top:10px">${ICON.brush} ${esc(L("Edit or retouch"))}</button>
+   <button class="btn ghost danger wide" data-act="item-del" data-id="${esc(id)}" style="margin-top:6px">${esc(L("Remove from my wardrobe"))}</button>`, { type: "item", id });
+}
+function deleteItem(id) {
+  const it = st.items[id], snap = JSON.parse(JSON.stringify(it)), outs = live(st.outfits).filter(([, o]) => (o.pieces || []).some((p) => p.id === id));
+  it.deleted = true; save("i_" + id); closeSheet(); render();
+  let done = false; const t = setTimeout(() => { if (!done) { delImg(snap.img); delImg(snap.orig); del("i_" + id); outs.forEach(([oid, o]) => { o.pieces = o.pieces.filter((p) => p.id !== id); save("o_" + oid); refreshThumb(oid); }); } }, 5200);
+  toast(L("Removed from your wardrobe."), () => { done = true; clearTimeout(t); st.items[id] = snap; delete snap.deleted; save("i_" + id); render(); });
+}
+
+// ================= adding a piece: photo → cut-out → details =================
+let queue = [], cut = null; // cut: the piece being prepared
+function sheetAdd(cat) {
+  openSheet(`<div class="sheet-h"><h2>${esc(L("Add"))}</h2><button class="icb" data-act="close" aria-label="${esc(L("Close"))}">${ICON.close}</button></div>
+   <div class="row" style="gap:12px;align-items:stretch">
+    <button class="btn grow big" data-act="pick-cam" data-cat="${esc(cat || "")}" style="min-height:110px;flex-direction:column;border-radius:22px">${ICON.camera}<span>${esc(L("Take a photo"))}</span></button>
+    <button class="btn grow big" data-act="pick-gal" data-cat="${esc(cat || "")}" style="min-height:110px;flex-direction:column;border-radius:22px">${ICON.gallery}<span>${esc(L("From my photos"))}</span></button></div>
+   <p class="small muted center" style="margin:12px 0 18px">${esc(L("You can choose several photos at once."))}</p>
+   ${live(st.items).length >= 2 ? `<button class="btn primary wide" data-act="build">${esc(L("Create an outfit"))}</button>` : ""}`, { type: "add", cat });
+}
+let pickCat = "";
+function pickFiles(input, cat) { pickCat = cat || ""; closeSheet(); input.value = ""; input.click(); }
+async function onFiles(files) {
+  queue = [...files].filter((f) => /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name));
+  if (!queue.length) return;
+  queue.total = queue.length; nextInQueue();
+}
+async function nextInQueue() {
+  const f = queue.shift(); if (!f) { cut = null; closeFull(); render(); return; }
+  cut = { id: uid(), cat: pickCat || "top", sub: "", name: "", brand: "", color: "", season: "all", stars: 0, note: "", mode: "cut", tool: "", size: 28, n: queue.total - queue.length, of: queue.total };
+  openFull(vCut()); bindCut(); await prepare(f);
+}
+async function retouch(id) {
+  const it = st.items[id]; closeSheet();
+  cut = { ...JSON.parse(JSON.stringify(it)), id, edit: true, mode: "cut", tool: "", size: 28 };
+  openFull(vCut()); bindCut();
+  const ob = await getImg(it.orig);
+  if (!ob) { busy(L("The original photo isn't here anymore.")); return; }
+  const o = await toCanvas(ob, 1400); cut.orig = o.canvas;
+  const m = document.createElement("canvas"); m.width = o.canvas.width; m.height = o.canvas.height;
+  const pc = await createImageBitmap(await getImg(it.img)), c = it.crop || { x: 0, y: 0, w: o.canvas.width, h: o.canvas.height };
+  m.getContext("2d").drawImage(pc, c.x, c.y, c.w, c.h); cut.mask = m; cut.aiMask = null; busy(""); draw();
+}
+
+// ---------- the page ----------
+function openFull(html) { full = true; $("full").innerHTML = `<div class="full" id="fullpage">${html}</div>`; $("tabs").hidden = true; document.body.style.overflow = "hidden"; }
+function closeFull() { full = null; $("full").innerHTML = ""; document.body.style.overflow = ""; $("tabs").hidden = !P() || !P().started; }
+function vCut() {
+  const c = cut;
+  return `<div class="top"><button class="icb" data-act="cut-cancel" aria-label="${esc(L("Close"))}">${ICON.close}</button><p class="kicker">${c.edit ? esc(L("Retouch")) : esc(L("New piece"))}${c.of > 1 ? ` · ${c.n}/${c.of}` : ""}</p><span style="width:44px"></span></div>
+  <div class="pad">
+   <div class="cut ${c.tool ? "drawing" : ""}" id="cutbox" style="${c.tool ? "touch-action:none" : "touch-action:pan-y"}"><canvas id="cv"></canvas><div class="busy" id="busy"><div><div class="spin"></div><p id="busyt" style="margin:0;font:italic 20px var(--serif)">${esc(L("Cutting out your piece…"))}</p><div class="prog" id="prog" hidden><i></i></div></div></div></div>
+   <div class="seg" style="margin-top:14px"><button class="${c.mode === "cut" ? "on" : ""}" data-act="cut-mode" data-v="cut">${esc(L("Cut out"))}</button><button class="${c.mode === "orig" ? "on" : ""}" data-act="cut-mode" data-v="orig">${esc(L("Whole photo"))}</button></div>
+   <div id="brushes" ${c.mode === "cut" ? "" : "hidden"}><div class="row" style="margin-top:10px"><button class="chip ${c.tool === "erase" ? "on" : ""}" data-act="cut-tool" data-v="erase">${esc(L("Erase"))}</button><button class="chip ${c.tool === "restore" ? "on" : ""}" data-act="cut-tool" data-v="restore">${esc(L("Restore"))}</button><button class="chip" data-act="cut-reset">${esc(L("Start over"))}</button></div>
+    ${c.tool ? `<div class="row" style="margin-top:8px"><span class="small muted">${esc(L("Brush"))}</span><input type="range" id="bsize" min="6" max="90" value="${c.size}"></div>` : `<p class="small muted" style="margin:8px 2px 0">${esc(L("A bit left over, or missing? Erase or restore with your finger."))}</p>`}</div>
+   <div style="margin-top:26px">${detailsForm(c)}</div>
+   <button class="btn primary wide" data-act="cut-save" style="margin-top:6px">${esc(c.edit ? L("Save") : L("Hang it in my wardrobe"))}</button>
+   ${c.of > 1 && !c.edit ? `<button class="btn ghost wide" data-act="cut-skip">${esc(L("Skip this photo"))}</button>` : ""}
+  </div>`;
+}
+function detailsForm(c) {
+  return `<div class="field"><label>${esc(L("Category"))}</label><div class="chips">${CATS.map(([k, n]) => `<button class="chip ${c.cat === k ? "on" : ""}" data-act="f-cat" data-v="${k}">${esc(L(n))}</button>`).join("")}</div></div>
+   ${c.cat === "acc" ? `<div class="field"><label>${esc(L("Type"))}</label><div class="chips">${ACC.map(([k, n]) => `<button class="chip ${c.sub === k ? "on" : ""}" data-act="f-sub" data-v="${k}">${esc(L(n))}</button>`).join("")}</div></div>` : ""}
+   <div class="field"><label for="f-name">${esc(L("Name"))}</label><input class="in" id="f-name" data-f="name" value="${esc(c.name)}" placeholder="${esc(L("e.g. Wide-leg jeans"))}" maxlength="60"></div>
+   <div class="field"><label for="f-brand">${esc(L("Brand"))}</label><input class="in" id="f-brand" data-f="brand" value="${esc(c.brand)}" placeholder="${esc(L("Optional"))}" maxlength="40"></div>
+   <div class="field"><label>${esc(L("Color"))} · <span id="colname" style="letter-spacing:.04em;text-transform:none;color:var(--ink)">${esc(c.color ? L(c.color) : "")}</span></label><div class="sw">${COLORS.map(([n, h]) => `<button class="${c.color === n ? "on" : ""}" data-act="f-color" data-v="${n}" style="background:${h}" aria-label="${esc(L(n))}" title="${esc(L(n))}"></button>`).join("")}</div></div>
+   <div class="field"><label>${esc(L("Season"))}</label><div class="seg">${SEASONS.map(([k, n]) => `<button class="${(c.season || "all") === k ? "on" : ""}" data-act="f-season" data-v="${k}">${esc(L(n))}</button>`).join("")}</div></div>
+   <div class="field"><label>${esc(L("My rating"))}</label>${starsHTML(c.stars || 0, "f-star")}<p class="small muted" style="margin:4px 0 0">${esc(L("★ I like it · ★★ I love it · ★★★ a favourite"))}</p></div>
+   <div class="field"><label for="f-note">${esc(L("Note"))}</label><textarea class="in" id="f-note" data-f="note" placeholder="${esc(L("Size, where it's from, how to wash it…"))}" maxlength="300">${esc(c.note)}</textarea></div>`;
+}
+const busy = (t, pct) => { const b = $("busy"); if (!b) return; b.hidden = !t; if (t) { $("busyt").textContent = t; const p = $("prog"); p.hidden = pct == null; if (pct != null) p.firstChild.style.width = Math.round(pct * 100) + "%"; } };
+function refreshCut() { const y = $("fullpage") ? $("fullpage").scrollTop : 0; $("full").firstChild.innerHTML = vCut(); bindCut(); draw(); $("fullpage").scrollTop = y; busy(""); }
+
+// ---------- photo → canvas ----------
+async function toCanvas(blob, max) {
+  let bmp; try { bmp = await createImageBitmap(blob, { imageOrientation: "from-image" }); } catch (e) { bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(blob); }); }
+  const s = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return { canvas: c };
+}
+const canvasBlob = (c, type = "image/png", q) => new Promise((res) => c.toBlob(res, type, q));
+
+async function prepare(file) {
+  let o; try { o = await toCanvas(file, 1400); } catch (e) { toast(L("This photo can't be opened. Try a JPEG or PNG.")); nextInQueue(); return; }
+  cut.orig = o.canvas; draw();
+  let m = null;
+  try { m = await aiMask(o.canvas); } catch (e) { console.warn("AI cut-out unavailable", e); }
+  if (!m) { busy(L("Cutting out the simple way…")); await new Promise((r) => setTimeout(r, 30)); m = simpleMask(o.canvas); cut.simple = true; }
+  cut.mask = m; cut.aiMask = copyCanvas(m);
+  const [r, g, b] = mainColor(o.canvas, m); cut.color = cut.color || colorName(r, g, b)[0];
+  if (!cut.edit) refreshCut(); else { busy(""); draw(); }
+  if (cut.simple && !queue.warned) { queue.warned = true; toast(L("Cut out without the AI (no connection). Retouch it if needed.")); }
+}
+const copyCanvas = (c) => { const x = document.createElement("canvas"); x.width = c.width; x.height = c.height; x.getContext("2d").drawImage(c, 0, 0); return x; };
+
+// ---------- AI cut-out: runs on the phone, the photo never leaves it ----------
+let bgLib = null, aiOff = false;
+async function aiMask(canvas) {
+  if (aiOff || (!navigator.onLine && !bgLib)) throw new Error("offline");
+  busy(L("Cutting out your piece…"));
+  if (!bgLib) { try { bgLib = await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm"); } catch (e) { aiOff = true; setTimeout(() => (aiOff = false), 60000); throw e; } }
+  const fn = bgLib.removeBackground || bgLib.default, blob = await canvasBlob(canvas, "image/jpeg", 0.92);
+  const progress = (key, cur, tot) => { if (/fetch/.test(key) && tot) busy(L("Getting the cut-out ready (only the first time)…"), cur / tot); else if (/compute/.test(key)) busy(L("Cutting out your piece…")); };
+  let out;
+  try { out = await fn(blob, { model: "small", progress, output: { format: "image/png" } }); }
+  catch (e) { out = await fn(blob, { progress }); }
+  const b = await createImageBitmap(out), m = document.createElement("canvas"); m.width = canvas.width; m.height = canvas.height;
+  m.getContext("2d").drawImage(b, 0, 0, m.width, m.height);
+  // keep only the alpha: the mask
+  const ctx = m.getContext("2d"), d = ctx.getImageData(0, 0, m.width, m.height), a = d.data;
+  for (let i = 0; i < a.length; i += 4) { a[i] = a[i + 1] = a[i + 2] = 0; }
+  ctx.putImageData(d, 0, 0);
+  if (!hasSubject(m)) throw new Error("empty");
+  return m;
+}
+function hasSubject(m) { const d = m.getContext("2d").getImageData(0, 0, m.width, m.height).data; let n = 0; for (let i = 3; i < d.length; i += 64) if (d[i] > 128) n++; return n > d.length / 64 * 0.02; }
+
+// ---------- simple cut-out: removes a plain background touching the edges ----------
+function simpleMask(canvas) {
+  const w = canvas.width, h = canvas.height, src = canvas.getContext("2d").getImageData(0, 0, w, h).data;
+  const bg = new Uint8Array(w * h), q = new Int32Array(w * h); let qh = 0, qt = 0;
+  // the color of the background: median of the border
+  const border = []; for (let x = 0; x < w; x += 3) { border.push(x, (h - 1) * w + x); } for (let y = 0; y < h; y += 3) { border.push(y * w, y * w + w - 1); }
+  const ch = (k) => border.map((p) => src[p * 4 + k]).sort((a, b) => a - b)[border.length >> 1];
+  const R = ch(0), G = ch(1), B = ch(2);
+  const spread = Math.sqrt(border.reduce((s, p) => s + (src[p * 4] - R) ** 2 + (src[p * 4 + 1] - G) ** 2 + (src[p * 4 + 2] - B) ** 2, 0) / border.length);
+  const tol = Math.max(26, Math.min(70, spread * 1.6 + 18)), tol2 = tol * tol;
+  const near = (p) => { const i = p * 4, dr = src[i] - R, dg = src[i + 1] - G, db = src[i + 2] - B; return dr * dr + dg * dg + db * db < tol2; };
+  const local = (p, n) => { const i = p * 4, j = n * 4, dr = src[i] - src[j], dg = src[i + 1] - src[j + 1], db = src[i + 2] - src[j + 2]; return dr * dr + dg * dg + db * db < 160; };
+  for (const p of border) if (!bg[p] && near(p)) { bg[p] = 1; q[qt++] = p; }
+  while (qh < qt) {
+    const p = q[qh++], x = p % w;
+    const nb = [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w];
+    for (const n of nb) if (n >= 0 && n < w * h && !bg[n] && (near(n) || local(p, n) && near(p))) { bg[n] = 1; q[qt++] = n; }
+  }
+  const m = document.createElement("canvas"); m.width = w; m.height = h;
+  const mc = m.getContext("2d"), md = mc.createImageData(w, h);
+  for (let p = 0; p < w * h; p++) md.data[p * 4 + 3] = bg[p] ? 0 : 255;
+  mc.putImageData(md, 0, 0);
+  // soften the edge a little
+  const s = document.createElement("canvas"); s.width = w; s.height = h; const sc = s.getContext("2d"); sc.filter = "blur(1.2px)"; sc.drawImage(m, 0, 0);
+  return s;
+}
+
+// ---------- drawing the result ----------
+function composite(withBg) {
+  const o = cut.orig, c = document.createElement("canvas"); c.width = o.width; c.height = o.height; const x = c.getContext("2d");
+  x.drawImage(o, 0, 0);
+  if (cut.mode === "cut" && cut.mask) { x.globalCompositeOperation = "destination-in"; x.drawImage(cut.mask, 0, 0); }
+  return c;
+}
+let drawRaf = 0;
+function draw() { if (drawRaf) return; drawRaf = requestAnimationFrame(() => { drawRaf = 0; const cv = $("cv"); if (!cv || !cut || !cut.orig) return; cv.width = cut.orig.width; cv.height = cut.orig.height; cv.getContext("2d").drawImage(composite(), 0, 0); }); }
+function bindCut() {
+  const box = $("cutbox"); if (!box) return;
+  const r = $("bsize"); if (r) r.oninput = () => (cut.size = +r.value);
+  let painting = false, last = null;
+  const at = (e) => { const cv = $("cv"), b = cv.getBoundingClientRect(), s = Math.min(b.width / cv.width, b.height / cv.height), ox = b.left + (b.width - cv.width * s) / 2, oy = b.top + (b.height - cv.height * s) / 2; return { x: (e.clientX - ox) / s, y: (e.clientY - oy) / s, s }; };
+  const dab = (p) => {
+    const m = cut.mask.getContext("2d"), rad = cut.size / p.s / 2;
+    m.globalCompositeOperation = cut.tool === "erase" ? "destination-out" : "source-over";
+    const g = m.createRadialGradient(0, 0, 0, 0, 0, rad); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(0.7, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    const steps = last ? Math.max(1, Math.ceil(Math.hypot(p.x - last.x, p.y - last.y) / (rad / 3))) : 1;
+    for (let i = 1; i <= steps; i++) { const x = last ? last.x + (p.x - last.x) * i / steps : p.x, y = last ? last.y + (p.y - last.y) * i / steps : p.y; m.save(); m.translate(x, y); m.fillStyle = g; m.beginPath(); m.arc(0, 0, rad, 0, 7); m.fill(); m.restore(); }
+    last = p; draw();
+  };
+  box.onpointerdown = (e) => { if (!cut.tool || !cut.mask) return; painting = true; last = null; try { box.setPointerCapture(e.pointerId); } catch (x) {} dab(at(e)); };
+  box.onpointermove = (e) => { if (painting) dab(at(e)); };
+  box.onpointerup = box.onpointercancel = () => { painting = false; last = null; };
+}
+
+// ---------- the main color of the piece (the most present, not an average) ----------
+function mainColor(c, m) {
+  const w = c.width, h = c.height, d = c.getContext("2d").getImageData(0, 0, w, h).data, a = m ? m.getContext("2d").getImageData(0, 0, w, h).data : null;
+  const bins = new Map(); const step = Math.max(1, Math.floor(Math.sqrt(w * h / 6000)));
+  for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) { const i = (y * w + x) * 4; if (a && a[i + 3] < 200) continue; const k = (d[i] >> 5) * 64 + (d[i + 1] >> 5) * 8 + (d[i + 2] >> 5); const b = bins.get(k) || [0, 0, 0, 0]; b[0]++; b[1] += d[i]; b[2] += d[i + 1]; b[3] += d[i + 2]; bins.set(k, b); }
+  let best = [1, 128, 128, 128]; bins.forEach((b) => { if (b[0] > best[0]) best = b; });
+  return [best[1] / best[0], best[2] / best[0], best[3] / best[0]];
+}
+
+// ---------- saving: trim to the piece, keep the original for later retouches ----------
+async function saveCut() {
+  if (!cut || !cut.orig) return;
+  const id = cut.id, full = composite(), w = full.width, h = full.height, d = full.getContext("2d").getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = 0, y1 = 0;
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 <= x0 || y1 <= y0) { toast(L("Nothing left of the piece. Restore it a little.")); return; }
+  const p = Math.round(Math.max(x1 - x0, y1 - y0) * 0.02); x0 = Math.max(0, x0 - p); y0 = Math.max(0, y0 - p); x1 = Math.min(w, x1 + p + 2); y1 = Math.min(h, y1 + p + 2);
+  const cw = x1 - x0, chh = y1 - y0, s = Math.min(1, 900 / Math.max(cw, chh)), out = document.createElement("canvas");
+  out.width = Math.round(cw * s); out.height = Math.round(chh * s); out.getContext("2d").drawImage(full, x0, y0, cw, chh, 0, 0, out.width, out.height);
+  const old = st.items[id];
+  const img = await putImg("p_" + id + "_" + Date.now().toString(36), await canvasBlob(out, "image/png"));
+  let orig = old && old.orig; if (!orig) orig = await putImg("g_" + id, await canvasBlob(cut.orig, "image/jpeg", 0.86));
+  if (old && old.img && old.img !== img) delImg(old.img);
+  const it = { ...(old || {}), cat: cut.cat, sub: cut.cat === "acc" ? cut.sub || "other" : "", name: cut.name.trim(), brand: cut.brand.trim(), color: cut.color, season: cut.season, stars: cut.stars, note: cut.note.trim(), img, orig, crop: { x: x0, y: y0, w: cw, h: chh }, ratio: out.width / out.height, created: (old && old.created) || Date.now() };
+  delete it.deleted; st.items[id] = it; save("i_" + id);
+  if (cut.edit) live(st.outfits).forEach(([oid, o]) => { if ((o.pieces || []).some((x) => x.id === id)) refreshThumb(oid); });
+  buzz(14);
+  const edit = cut.edit; toast(edit ? L("Saved.") : L("Hung in your wardrobe. ✓"));
+  if (!edit) { tab = "closet"; pickCat = it.cat; }
+  if (queue.length && !edit) nextInQueue(); else { cut = null; closeFull(); render(); if (!edit) setTimeout(() => { const t = document.querySelector(`.track[data-cat="${it.cat}"]`), el = t && t.querySelector(`[data-id="${id}"]`); if (el) { el.scrollIntoView({ block: "center" }); t.scrollLeft = el.offsetLeft + el.offsetWidth / 2 - t.clientWidth / 2; } }, 60); }
+}
+
+// ================= the outfit creator =================
+const BGS = [["#F3EFE9", "Cream"], ["#FFFFFF", "White"], ["#DAD6CF", "Linen"], ["#EAE0D2", "Sand"], ["#F2E6E3", "Blush"], ["#E3E6DD", "Sage"], ["#1B1A18", "Night"]];
+const SINGLE = ["outer", "knit", "top", "dress", "bottom", "shoes", "bag"];
+let bld = null; // { id, pick:{cat:id}, acc:[ids], pieces:[], bg, name, sub, showTitle, step, sel, manual }
+function startBuilder(withId, editId) {
+  const o = editId && st.outfits[editId];
+  bld = o ? { id: editId, pick: {}, acc: [], pieces: JSON.parse(JSON.stringify(o.pieces || [])), bg: o.bg, name: o.name || "", sub: o.sub || "", showTitle: !!o.showTitle, step: "compose", sel: null, manual: true }
+    : { id: null, pick: {}, acc: [], pieces: [], bg: BGS[0][0], name: "", sub: "", showTitle: false, step: "pick", sel: null, manual: false };
+  if (o) (o.pieces || []).forEach((p) => { const it = st.items[p.id]; if (!it) return; if (it.cat === "acc") bld.acc.push(p.id); else bld.pick[it.cat] = p.id; });
+  if (withId && st.items[withId]) { const it = st.items[withId]; if (it.cat === "acc") bld.acc.push(withId); else bld.pick[it.cat] = withId; }
+  closeSheet(); openFull(vBuilder()); bindBuilder();
+}
+const chosenIds = () => [...SINGLE.map((c) => bld.pick[c]).filter(Boolean), ...bld.acc].filter((id) => st.items[id] && !st.items[id].deleted);
+
+function vBuilder() {
+  const b = bld, cats = CATS.filter(([k]) => itemsIn(k).length);
+  if (!b.manual) b.pieces = autoLayout(chosenIds());
+  const head = `<div class="top"><button class="icb" data-act="b-close" aria-label="${esc(L("Close"))}">${ICON.close}</button><p class="kicker">${esc(b.id ? L("Edit outfit") : L("New outfit"))}</p>
+    ${b.step === "pick" ? `<button class="btn sm primary" data-act="b-next" ${chosenIds().length ? "" : "disabled style='opacity:.4'"}>${esc(L("Compose"))} ›</button>` : `<button class="btn sm primary" data-act="b-save">${esc(L("Save"))}</button>`}</div>`;
+  if (b.step === "pick") return `${head}
+   <div class="pad"><div class="boardwrap" style="width:min(62%,300px);margin:4px auto 0">${boardHTML(b.pieces, b.bg, false)}</div>
+    <div class="tools"><button class="chip" data-act="b-shuffle">${ICON.shuffle.replace("<svg", '<svg width="16" height="16"')} ${esc(L("Inspire me"))}</button>${chosenIds().length ? `<button class="chip" data-act="b-clear">${esc(L("Clear"))}</button>` : ""}</div></div>
+   ${cats.map(([k, n]) => `<section class="pick"><div class="sec-h"><p class="kicker">${esc(L(n))}${k === "acc" ? " · " + esc(L("tap to add")) : ""}</p></div>
+    <div class="rail"><div class="track" data-pick="${k}">${k === "acc" ? "" : `<button class="hang none" data-none="1" aria-label="${esc(L("None"))}"><span class="pc">${esc(L("None"))}</span></button>`}${itemsIn(k).map(([id, it]) => `<button class="hang ${k === "acc" && b.acc.includes(id) ? "chosen" : ""}" data-pid="${esc(id)}" aria-label="${esc(it.name || L(n))}"><span class="pc"><img src="${esc(src(it.img))}" alt=""></span></button>`).join("")}</div></div></section>`).join("")}
+   <div style="height:30px"></div>`;
+  return `${head}
+   <div class="pad"><div class="boardwrap">${boardHTML(b.pieces, b.bg, true, b)}</div>
+    <div class="tools">${b.sel ? `<button class="chip" data-act="b-front">${ICON.front.replace("<svg", '<svg width="16" height="16"')} ${esc(L("To the front"))}</button><button class="chip" data-act="b-back">${esc(L("To the back"))}</button><button class="chip" data-act="b-remove">${ICON.trash.replace("<svg", '<svg width="16" height="16"')} ${esc(L("Remove"))}</button>`
+      : `<button class="chip" data-act="b-auto">${ICON.layout.replace("<svg", '<svg width="16" height="16"')} ${esc(L("Arrange for me"))}</button><button class="chip" data-act="b-pieces">+ ${esc(L("Pieces"))}</button>`}</div>
+    <p class="small muted center" style="margin:8px 0 0">${esc(L(b.sel ? "Drag to move · the dark dot or two fingers to resize" : "Tap a piece to move it, resize it or bring it forward."))}</p>
+    <div class="bgs">${BGS.map(([c, n]) => `<button class="${b.bg === c ? "on" : ""}" data-act="b-bg" data-v="${c}" style="background:${c}" aria-label="${esc(L(n))}"></button>`).join("")}</div>
+    <div class="card" style="margin:6px 0 0"><div class="row"><div class="grow"><p class="lab" style="margin:0">${esc(L("A title on the image"))}</p></div><button class="chip ${b.showTitle ? "on" : ""}" data-act="b-title">${esc(b.showTitle ? L("Shown") : L("Hidden"))}</button></div>
+     ${b.showTitle ? `<input class="in" id="b-name" style="margin-top:12px" value="${esc(b.name)}" placeholder="${esc(L("e.g. Timeless style"))}" maxlength="40"><input class="in" id="b-sub" style="margin-top:8px" value="${esc(b.sub)}" placeholder="${esc(L("e.g. Less trends, more class."))}" maxlength="60">` : ""}</div>
+   </div>`;
+}
+function boardHTML(pieces, bg, edit, b) {
+  const dark = bg === "#1B1A18";
+  return `<div class="board" id="${edit ? "board" : "preview"}" style="background:${esc(bg)};color:${dark ? "#F3EFE9" : "#1C1A17"}">${[...pieces].sort((a, c) => a.z - c.z).map((p) => { const it = st.items[p.id]; if (!it) return ""; return `<div class="pz ${b && b.sel === p.id ? "sel" : ""}" data-pz="${esc(p.id)}" style="left:${p.x / 10}%;top:${p.y / 15}%;width:${p.w / 10}%;height:${p.h / 15}%;z-index:${p.z}"><img src="${esc(src(it.img))}" alt="" style="filter:drop-shadow(0 1.2cqw 1.4cqw rgba(30,20,10,${dark ? 0.5 : 0.16}))">${edit ? '<span class="rs" data-rs="1"></span>' : ""}</div>`; }).join("")}
+   ${!pieces.length ? `<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12%"><p style="font:italic 4.6cqw/1.3 var(--serif);opacity:.6;margin:0">${esc(L("Swipe the rails below to dress the board."))}</p></div>` : ""}
+   ${b && b.showTitle && (b.name || b.sub) ? `<div class="ttl">${b.name ? `<b>${esc(b.name)}</b>` : ""}${b.sub ? `<i>${esc(b.sub)}</i>` : ""}</div>` : ""}</div>`;
+}
+
+// ---------- the flat-lay, like a fashion page: clothes on the left, the little things on the right ----------
+const SIZE = { hat: 230, glasses: 105, earrings: 95, necklace: 150, ring: 70, watch: 135, bracelet: 85, scarf: 430, belt: 105, other: 150, shoes: 300, bag: 330 };
+const SMALL = ["earrings", "necklace", "ring", "watch", "bracelet"];
+function fit(id, bx, by, bw, bh, z) { const r = (st.items[id] && st.items[id].ratio) || 1; let w = bw, h = w / r; if (h > bh) { h = bh; w = h * r; } return { id, x: Math.round(bx + (bw - w) / 2), y: Math.round(by + (bh - h) / 2), w: Math.round(w), h: Math.round(h), z }; }
+function autoLayout(ids) {
+  const it = (id) => st.items[id], kind = (id) => (it(id).cat === "acc" ? it(id).sub || "other" : it(id).cat);
+  const tops = ["top", "knit", "outer"].map((c) => ids.find((id) => it(id).cat === c)).filter(Boolean);
+  const dress = ids.find((id) => it(id).cat === "dress"), bottom = !dress && ids.find((id) => it(id).cat === "bottom");
+  const order = ["hat", "glasses", ...SMALL, "scarf", "belt", "other", "shoes", "bag"];
+  const right = ids.filter((id) => !["top", "knit", "outer", "dress", "bottom"].includes(it(id).cat)).sort((a, b) => order.indexOf(kind(a)) - order.indexOf(kind(b)));
+  const clothes = tops.length || dress || bottom, out = [];
+  if (!clothes) {
+    // only shoes, bags and accessories: two neat columns
+    const colA = right.filter((_, i) => i % 2 === 0), colB = right.filter((_, i) => i % 2 === 1);
+    stack(colA, 90, 400, out); stack(colB, 540, 370, out); return out;
+  }
+  const L0 = right.length ? 40 : 160, LW = right.length ? 570 : 680;
+  // the top region and the bottom region overlap a little, like the references
+  let topR, botR;
+  const end = bld && bld.showTitle ? 1290 : 1460, sc = (end - 40) / 1420;
+  if (dress) { botR = [60, 60 + 1280 * sc]; topR = [50, 50 + 710 * sc]; }
+  else if (tops.length && bottom) { topR = [50, 50 + 670 * sc]; botR = [50 + 510 * sc, end]; }
+  else if (tops.length) topR = [120, 120 + 1060 * sc];
+  else botR = [80, end - 20];
+  if (dress) out.push(fit(dress, L0, botR[0], LW, botR[1] - botR[0], 1));
+  if (bottom) out.push(fit(bottom, L0 + LW * 0.04, botR[0], LW * 0.92, botR[1] - botR[0], 1));
+  if (tops.length) {
+    const [y0, y1] = topR, H = y1 - y0, n = tops.length;
+    tops.forEach((id, i) => {
+      const depth = n - 1 - i; // 0 = the outer layer (front)
+      const sw = depth === 0 ? 1 : depth === 1 ? 0.78 : 0.62, up = depth === 0 ? (n > 1 ? 0.08 : 0) : -0.02 * depth;
+      if (dress && it(id).cat !== "outer") return;
+      out.push(fit(id, L0 + LW * (1 - sw) / 2, y0 + H * up, LW * sw, H * (depth === 0 ? (n > 1 ? 0.92 : 1) : 0.8), 4 - depth));
+    });
+  }
+  stack(right, 640, 320, out);
+  return out;
+}
+function stack(list, x, colW, out) {
+  if (!list.length) return;
+  const it = (id) => st.items[id], kind = (id) => (it(id).cat === "acc" ? it(id).sub || "other" : it(id).cat);
+  // small jewels sit two by two
+  const rows = []; for (let i = 0; i < list.length; i++) { const a = list[i], b = list[i + 1]; if (SMALL.includes(kind(a)) && b && SMALL.includes(kind(b))) { rows.push([a, b]); i++; } else rows.push([a]); }
+  const hs = rows.map((r) => Math.max(...r.map((id) => SIZE[kind(id)] || 160)));
+  const gap = 40, need = hs.reduce((a, b) => a + b, 0) + gap * (rows.length - 1), avail = bld && bld.showTitle ? 1250 : 1420;
+  const s = Math.min(1.25, avail / need), extra = need * s < avail ? Math.min(60, (avail - need * s) / Math.max(1, rows.length - 1)) : 0;
+  let y = 40 + Math.max(0, (avail - need * s - extra * (rows.length - 1)) / 2);
+  rows.forEach((r, i) => { const h = hs[i] * s; r.forEach((id, j) => out.push(fit(id, r.length === 2 ? x + j * colW / 2 : x, y, r.length === 2 ? colW / 2 - 10 : colW, h, 6))); y += h + gap * s + extra; });
+}
+
+// ---------- picking with the rails ----------
+function bindBuilder() {
+  if (bld.step === "pick") {
+    document.querySelectorAll("[data-pick]").forEach((t) => {
+      const cat = t.dataset.pick, kids = [...t.children];
+      if (cat !== "acc") { const cur = bld.pick[cat], el = cur ? t.querySelector(`[data-pid="${CSS.escape(cur)}"]`) : kids[0]; if (el) t.scrollLeft = el.offsetLeft + el.offsetWidth / 2 - t.clientWidth / 2; }
+      let raf = 0, tm = 0;
+      const paint = () => {
+        raf = 0; const mid = t.scrollLeft + t.clientWidth / 2; let best = null, bd = 1e9;
+        kids.forEach((k) => { const d = (k.offsetLeft + k.offsetWidth / 2 - mid) / k.offsetWidth, a = Math.min(Math.abs(d), 2.4); if (Math.abs(d) < bd) { bd = Math.abs(d); best = k; } k.style.transform = `scale(${1 - Math.min(a, 1.5) * 0.16})`; k.style.opacity = String(Math.max(0.4, 1 - a * 0.3)); });
+        if (cat === "acc") return;
+        clearTimeout(tm); tm = setTimeout(() => { const v = best && best.dataset.pid || ""; if ((bld.pick[cat] || "") !== v) { if (v) bld.pick[cat] = v; else delete bld.pick[cat]; if (cat === "dress" && v) delete bld.pick.bottom; if (cat === "bottom" && v) delete bld.pick.dress; buzz(5); refreshPreview(); } }, 140);
+      };
+      t.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true }); paint();
+    });
+  } else bindBoard();
+}
+function refreshPreview() {
+  bld.pieces = autoLayout(chosenIds());
+  const w = document.querySelector(".boardwrap"); if (w) w.innerHTML = boardHTML(bld.pieces, bld.bg, false);
+  const n = document.querySelector("[data-act=b-next]"); if (n) { n.disabled = !chosenIds().length; n.style.opacity = chosenIds().length ? "" : ".4"; }
+  // a dress and trousers don't go together: the other rail goes back to "none"
+  ["dress", "bottom"].forEach((c) => { const t = document.querySelector(`[data-pick="${c}"]`); if (t && !bld.pick[c] && t.scrollLeft > 4) t.scrollTo({ left: 0, behavior: "smooth" }); });
+}
+function rebuild() { const y = $("fullpage").scrollTop; $("fullpage").innerHTML = vBuilder(); bindBuilder(); $("fullpage").scrollTop = y; }
+function shuffle() {
+  const pickW = (list) => { if (!list.length) return null; const w = list.map(([, i]) => 1 + (i.stars || 0) * 1.5), t = w.reduce((a, b) => a + b, 0); let r = Math.random() * t; for (let i = 0; i < list.length; i++) { r -= w[i]; if (r <= 0) return list[i][0]; } return list[0][0]; };
+  const has = (c) => itemsIn(c).length, useDress = has("dress") && (!has("bottom") || Math.random() < 0.3);
+  bld.pick = {}; bld.acc = [];
+  if (useDress) bld.pick.dress = pickW(itemsIn("dress")); else if (has("bottom")) bld.pick.bottom = pickW(itemsIn("bottom"));
+  if (!useDress || Math.random() < 0.4) { const t = has("top") && Math.random() < 0.85 ? pickW(itemsIn("top")) : null; if (t) bld.pick.top = t; if (has("knit") && Math.random() < 0.5) bld.pick.knit = pickW(itemsIn("knit")); if (!bld.pick.top && !bld.pick.knit && has("knit")) bld.pick.knit = pickW(itemsIn("knit")); }
+  if (has("outer") && Math.random() < 0.55) bld.pick.outer = pickW(itemsIn("outer"));
+  ["shoes", "bag"].forEach((c) => { if (has(c)) bld.pick[c] = pickW(itemsIn(c)); });
+  const acc = itemsIn("acc").sort(() => Math.random() - 0.5), seen = new Set();
+  acc.forEach(([id, i]) => { if (bld.acc.length < 4 && !seen.has(i.sub)) { seen.add(i.sub); bld.acc.push(id); } });
+  buzz([8, 40, 8]); rebuild();
+}
+
+// ---------- composing freely: drag, resize, two fingers ----------
+function bindBoard() {
+  const board = $("board"); if (!board) return;
+  const pts = new Map(); let mode = null, start = null;
+  const unit = () => { const r = board.getBoundingClientRect(); return { r, ux: 1000 / r.width, uy: 1500 / r.height }; };
+  board.addEventListener("pointerdown", (e) => {
+    const pz = e.target.closest("[data-pz]");
+    if (!pz) { if (bld.sel) { bld.sel = null; rebuild(); } return; }
+    const id = pz.dataset.pz, p = bld.pieces.find((x) => x.id === id);
+    if (bld.sel !== id) { bld.sel = id; document.querySelectorAll(".pz.sel").forEach((x) => x.classList.remove("sel")); pz.classList.add("sel"); updateTools(); }
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { board.setPointerCapture(e.pointerId); } catch (x) {}
+    const u = unit();
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; mode = "pinch"; start = { d: Math.hypot(a.x - b.x, a.y - b.y), p: { ...p }, u }; }
+    else { mode = e.target.dataset.rs ? "resize" : "move"; start = { x: e.clientX, y: e.clientY, p: { ...p }, u }; }
+    e.preventDefault();
+  });
+  board.addEventListener("pointermove", (e) => {
+    if (!pts.has(e.pointerId) || !bld.sel) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const p = bld.pieces.find((x) => x.id === bld.sel), el = board.querySelector(`[data-pz="${CSS.escape(bld.sel)}"]`); if (!p || !el) return;
+    const { ux, uy } = start.u, r = p.w / p.h;
+    if (mode === "move") { p.x = Math.round(start.p.x + (e.clientX - start.x) * ux); p.y = Math.round(start.p.y + (e.clientY - start.y) * uy); }
+    else if (mode === "resize") { const w = Math.max(60, start.p.w + (e.clientX - start.x) * ux); p.w = Math.round(w); p.h = Math.round(w / r); }
+    else if (mode === "pinch" && pts.size === 2) { const [a, b] = [...pts.values()], k = Math.max(0.25, Math.min(4, Math.hypot(a.x - b.x, a.y - b.y) / start.d)); const cx = start.p.x + start.p.w / 2, cy = start.p.y + start.p.h / 2; p.w = Math.round(start.p.w * k); p.h = Math.round(p.w / r); p.x = Math.round(cx - p.w / 2); p.y = Math.round(cy - p.h / 2); }
+    bld.manual = true; bld.moved = true;
+    Object.assign(el.style, { left: p.x / 10 + "%", top: p.y / 15 + "%", width: p.w / 10 + "%", height: p.h / 15 + "%" });
+  });
+  const up = (e) => { pts.delete(e.pointerId); if (pts.size === 1 && mode === "pinch") { const [a] = [...pts.values()], p = bld.pieces.find((x) => x.id === bld.sel); mode = "move"; start = { x: a.x, y: a.y, p: { ...p }, u: unit() }; } if (!pts.size) mode = null; };
+  board.addEventListener("pointerup", up); board.addEventListener("pointercancel", up);
+}
+function updateTools() { const y = $("fullpage").scrollTop; const t = document.querySelector(".tools"); if (!t) return; rebuild(); $("fullpage").scrollTop = y; }
+
+// ---------- saving, image, sharing ----------
+function sheetSaveOutfit() {
+  const o = bld.id && st.outfits[bld.id], fs = live(st.folders).sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
+  const sel = new Set(o ? o.folders || [] : bld.folder ? [bld.folder] : []), days = new Set(o ? o.days || [] : bld.day ? [bld.day] : []);
+  const mon = monOf();
+  openSheet(`<div class="sheet-h"><h2>${esc(L("Save the outfit"))}</h2><button class="icb" data-act="close" aria-label="${esc(L("Close"))}">${ICON.close}</button></div>
+   <div class="field"><label for="o-name">${esc(L("Name"))}</label><input class="in" id="o-name" value="${esc((o && o.name) || bld.name)}" placeholder="${esc(L("e.g. Sunday brunch"))}" maxlength="40"></div>
+   <div class="field"><label>${esc(L("Folders"))}</label><div class="chips">${fs.map(([id, f]) => `<button class="chip ${sel.has(id) ? "on" : ""}" data-act="o-folder" data-id="${esc(id)}">${esc(L(f.name))}</button>`).join("")}<button class="chip" data-act="folder-new" data-from="save">+ ${esc(L("New folder"))}</button></div></div>
+   <div class="field"><label>${esc(L("Plan it this week"))}</label><div class="chips">${[...Array(7)].map((_, i) => { const d = addDays(mon, i), k = dkey(d); return `<button class="chip ${days.has(k) ? "on" : ""}" data-act="o-day" data-v="${k}">${esc(wd(d))} ${d.getDate()}</button>`; }).join("")}</div></div>
+   <div class="field"><label>${esc(L("My rating"))}</label>${starsHTML((o && o.stars) || bld.stars || 0, "o-star")}</div>
+   <button class="btn primary wide" data-act="o-save">${esc(L("Save"))}</button>`, { type: "saveOutfit", folders: sel, days, stars: (o && o.stars) || 0 });
+}
+async function saveOutfit() {
+  const id = bld.id || uid(), old = st.outfits[id] || {};
+  const name = ($("o-name") && $("o-name").value.trim()) || bld.name || "";
+  st.outfits[id] = { ...old, name, sub: bld.sub, showTitle: bld.showTitle, bg: bld.bg, pieces: bld.pieces, folders: [...sheet.folders], days: [...sheet.days], stars: sheet.stars || 0, created: old.created || Date.now() };
+  delete st.outfits[id].deleted;
+  save("o_" + id); closeSheet(); await refreshThumb(id);
+  const isNew = !bld.id; bld = null; closeFull(); tab = "looks"; render(); buzz(14);
+  toast(isNew ? L("Outfit saved. ✓") : L("Saved."));
+  if (isNew) setTimeout(() => sheetOutfit(id), 350);
+}
+// one image for everything: the thumbnail, the share, the download
+async function outfitCanvas(o, W = 1080) {
+  const H = Math.round(W * 1.5), c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"), k = W / 1000, dark = o.bg === "#1B1A18";
+  x.fillStyle = o.bg || BGS[0][0]; x.fillRect(0, 0, W, H);
+  await document.fonts.ready;
+  const ps = [...(o.pieces || [])].sort((a, b) => a.z - b.z);
+  for (const p of ps) {
+    const it = st.items[p.id]; if (!it) continue;
+    const b = await getImg(it.img); if (!b) continue; const im = await createImageBitmap(b);
+    x.save(); x.shadowColor = dark ? "rgba(0,0,0,.5)" : "rgba(30,20,10,.16)"; x.shadowBlur = 14 * k; x.shadowOffsetY = 10 * k;
+    x.drawImage(im, p.x * k, p.y * k * 1, p.w * k, p.h * k); x.restore();
+  }
+  const ink = dark ? "#F3EFE9" : "#1C1A17";
+  if (o.showTitle && (o.name || o.sub)) {
+    let y = H * 0.935 - (o.sub ? 30 * k : 0);
+    if (o.name) {
+      x.font = `600 ${30 * k}px "Instrument Sans", sans-serif`; x.fillStyle = ink; x.textAlign = "center";
+      const t = o.name.toUpperCase(), sp = 9 * k; let tw = 0; [...t].forEach((ch) => (tw += x.measureText(ch).width + sp)); tw -= sp;
+      let cx = W / 2 - tw / 2; x.textAlign = "left"; [...t].forEach((ch) => { x.fillText(ch, cx, y); cx += x.measureText(ch).width + sp; });
+      x.fillRect(W / 2 - tw / 2 - 110 * k, y - 10 * k, 80 * k, 1.5 * k); x.fillRect(W / 2 + tw / 2 + 30 * k, y - 10 * k, 80 * k, 1.5 * k);
+    }
+    if (o.sub) { x.textAlign = "center"; x.font = `italic ${36 * k}px "Instrument Serif", serif`; x.fillStyle = dark ? "rgba(243,239,233,.8)" : "rgba(28,26,23,.75)"; x.fillText(o.sub, W / 2, y + 50 * k); }
+  }
+  // the signature, small and quiet
+  try {
+    const wm = await loadWordmark(), ww = 120 * k, wh = ww * wm.height / wm.width, t = document.createElement("canvas"); t.width = Math.ceil(ww); t.height = Math.ceil(wh);
+    const tc = t.getContext("2d"); tc.drawImage(wm, 0, 0, ww, wh); tc.globalCompositeOperation = "source-in"; tc.fillStyle = dark ? "#F3EFE9" : "#1C1A17"; tc.fillRect(0, 0, ww, wh);
+    x.globalAlpha = dark ? 0.5 : 0.38; x.drawImage(t, W - ww - 34 * k, H - wh - 30 * k); x.globalAlpha = 1;
+  } catch (e) {}
+  return c;
+}
+let wmP = null;
+const loadWordmark = () => wmP || (wmP = new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = "wordmark.png"; }));
+async function refreshThumb(id) {
+  const o = st.outfits[id]; if (!o) return;
+  const c = await outfitCanvas(o, 420), b = await canvasBlob(c, "image/jpeg", 0.85);
+  const old = o.thumb; o.thumb = await putImg("t_" + id + "_" + Date.now().toString(36), b); save("o_" + id); if (old) delImg(old);
+  if (tab === "looks" && !full) render();
+}
+async function shareOutfit(id, btn) {
+  const o = st.outfits[id]; if (!o) return;
+  if (IN_CLAUDE) { toast(L("Sharing works in the installed WAROBE app.")); return; }
+  if (btn) btn.disabled = true;
+  try {
+    const c = await outfitCanvas(o, 1080), blob = await canvasBlob(c, "image/png"), name = (o.name || "outfit").toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".png";
+    const file = new File([blob], name, { type: "image/png" }), text = o.name ? L("{n} · composed with WAROBE", { n: o.name }) : L("My outfit · composed with WAROBE");
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); }
+    else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); toast(L("Image saved.")); }
+  } catch (e) { if (e && e.name !== "AbortError") toast(L("Couldn't share. Try again.")); }
+  if (btn) btn.disabled = false;
+}
+
+// ================= outfits: folders and the week =================
+let folderSel = "all", weekOff = 0;
+function vLooks() {
+  const os = live(st.outfits).filter(([, o]) => folderSel === "all" || (o.folders || []).includes(folderSel)).sort((a, b) => (b[1].created || 0) - (a[1].created || 0));
+  const all = live(st.outfits).length, fs = live(st.folders).sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
+  const mon = addDays(monOf(), weekOff * 7), tk = dkey();
+  const dayLook = (k) => live(st.outfits).find(([, o]) => (o.days || []).includes(k));
+  return `${topbar()}<div class="pad fade"><p class="kicker" style="margin-top:18px">${esc(L("My outfits"))} · ${all}</p><h1>${esc(L("Outfits"))}</h1></div>
+   <section class="sec fade"><div class="sec-h"><h3>${esc(weekOff === 0 ? L("My week") : weekOff === 1 ? L("Next week") : L("Week of {d}", { d: fmtD(mon, { day: "numeric", month: "short" }) }))}</h3>
+    <div class="row" style="gap:6px"><button class="icb" style="width:36px;height:36px" data-act="wk" data-v="-1" aria-label="${esc(L("Previous week"))}">${ICON.back}</button><button class="icb" style="width:36px;height:36px;transform:scaleX(-1)" data-act="wk" data-v="1" aria-label="${esc(L("Next week"))}">${ICON.back}</button></div></div>
+    <div class="week">${[...Array(7)].map((_, i) => { const d = addDays(mon, i), k = dkey(d), lk = dayLook(k); return `<button class="wd ${k === tk ? "today" : ""}" data-act="day" data-k="${k}" aria-label="${esc(fmtD(d, { weekday: "long", day: "numeric", month: "long" }))}"><small>${esc(wd(d))}</small><b style="font:400 17px var(--serif)">${d.getDate()}</b>${lk && lk[1].thumb && src(lk[1].thumb) ? `<span class="mini" style="background:none"><img src="${esc(src(lk[1].thumb))}" alt="" style="width:100%;border-radius:8px"></span>` : `<i>+</i>`}</button>`; }).join("")}</div></section>
+   <div class="folders fade" style="margin-top:24px"><div class="chips scroll"><button class="chip ${folderSel === "all" ? "on" : ""}" data-act="folder" data-id="all">${esc(L("All"))}</button>${fs.map(([id, f]) => `<button class="chip ${folderSel === id ? "on" : ""}" data-act="folder" data-id="${esc(id)}">${esc(L(f.name))} <span style="opacity:.55">${live(st.outfits).filter(([, o]) => (o.folders || []).includes(id)).length}</span></button>`).join("")}<button class="chip" data-act="folder-new">+ ${esc(L("Folder"))}</button></div></div>
+   ${os.length ? `<div class="grid2 fade" style="margin-top:16px">${os.map(([id, o]) => lookCard(id, o)).join("")}</div>`
+    : `<div class="empty fade"><p class="h">${esc(all ? L("Nothing in this folder yet.") : L("Your first outfit is waiting."))}</p><p class="muted" style="margin:0 0 20px">${esc(live(st.items).length ? L("Swipe through your wardrobe and put a look together.") : L("Add a few pieces to your wardrobe first."))}</p>
+       <button class="btn primary" data-act="${live(st.items).length ? "build" : "add-item"}">${esc(live(st.items).length ? L("Create an outfit") : L("Add a piece"))}</button>${folderSel !== "all" ? `<button class="btn ghost" data-act="folder-edit" data-id="${esc(folderSel)}">${esc(L("Rename or delete this folder"))}</button>` : ""}</div>`}
+   ${os.length && folderSel !== "all" ? `<p class="center"><button class="btn ghost sm" data-act="folder-edit" data-id="${esc(folderSel)}">${esc(L("Rename or delete this folder"))}</button></p>` : ""}`;
+}
+const lookCard = (id, o) => `<button class="look" data-act="outfit" data-id="${esc(id)}"><div class="mini" style="background:${esc(o.bg)}">${o.thumb && src(o.thumb) ? `<img src="${esc(src(o.thumb))}" alt="" style="width:100%;height:100%;object-fit:cover">` : ""}</div><b>${esc(o.name || L("Untitled"))}</b><span>${o.stars ? `<span class="stars ro">${starsRO(o.stars)}</span> · ` : ""}${esc(LP((o.pieces || []).length, "{n} piece", "{n} pieces"))}</span></button>`;
+async function afterLooks() { const ks = live(st.outfits).map(([, o]) => o.thumb).filter((k) => k && !URLS[k]); if (ks.length) { await warmUrls(ks); if (tab === "looks") render(); } }
+
+function sheetOutfit(id) {
+  const o = st.outfits[id]; if (!o) return; const fs = live(st.folders);
+  const worn = o.worn || [], today = worn.includes(dkey());
+  openSheet(`<div class="sheet-h"><p class="kicker">${esc(L("Outfit"))}</p><button class="icb" data-act="close" aria-label="${esc(L("Close"))}">${ICON.close}</button></div>
+   <div style="width:min(78%,360px);margin:0 auto"><div class="mini" style="box-shadow:var(--sh);background:${esc(o.bg)}">${o.thumb && src(o.thumb) ? `<img src="${esc(src(o.thumb))}" alt="" style="width:100%;height:100%;object-fit:cover">` : ""}</div></div>
+   <div class="row" style="margin:18px 0 6px;align-items:flex-start"><div class="grow"><h2>${esc(o.name || L("Untitled"))}</h2><p class="small muted" style="margin:4px 0 0">${esc(LP((o.pieces || []).length, "{n} piece", "{n} pieces"))}${worn.length ? " · " + esc(LP(worn.length, "worn {n} time", "worn {n} times")) : ""}</p></div>${starsHTML(o.stars || 0, "look-star", id)}</div>
+   ${(o.folders || []).length || (o.days || []).length ? `<div class="chips" style="margin:6px 0 4px">${(o.folders || []).filter((f) => st.folders[f] && !st.folders[f].deleted).map((f) => `<span class="chip" style="cursor:default">${esc(L(st.folders[f].name))}</span>`).join("")}${(o.days || []).filter((k) => k >= dkey()).slice(0, 3).map((k) => `<span class="chip" style="cursor:default">${ICON.week.replace("<svg", '<svg width="14" height="14"')} ${esc(fmtD(parse(k), { weekday: "short", day: "numeric" }))}</span>`).join("")}</div>` : ""}
+   <div class="row" style="margin-top:14px"><button class="btn primary grow" data-act="look-share" data-id="${esc(id)}">${ICON.share} ${esc(L("Share"))}</button><button class="btn grow ${today ? "" : ""}" data-act="look-wear" data-id="${esc(id)}">${esc(today ? L("Worn today ✓") : L("I'm wearing it today"))}</button></div>
+   <div class="row" style="margin-top:10px"><button class="btn grow" data-act="look-edit" data-id="${esc(id)}">${esc(L("Edit"))}</button><button class="btn grow" data-act="look-plan" data-id="${esc(id)}">${esc(L("Folders & days"))}</button><button class="btn grow" data-act="look-dup" data-id="${esc(id)}">${esc(L("Duplicate"))}</button></div>
+   <button class="btn ghost danger wide" data-act="look-del" data-id="${esc(id)}" style="margin-top:6px">${esc(L("Delete this outfit"))}</button>`, { type: "outfit", id });
+}
+function sheetDay(k) {
+  const os = live(st.outfits).sort((a, b) => (b[1].created || 0) - (a[1].created || 0)), cur = os.filter(([, o]) => (o.days || []).includes(k));
+  openSheet(`<div class="sheet-h"><h2>${esc(fmtD(parse(k), { weekday: "long", day: "numeric", month: "long" }))}</h2><button class="icb" data-act="close" aria-label="${esc(L("Close"))}">${ICON.close}</button></div>
+   ${cur.length ? `<p class="lab">${esc(L("Planned"))}</p><div class="grid2" style="padding:0;margin-bottom:18px">${cur.map(([id, o]) => lookCard(id, o)).join("")}</div>` : ""}
+   ${live(st.items).length ? `<button class="btn primary wide" data-act="build-day" data-k="${k}">${esc(L("Create an outfit for this day"))}</button>` : ""}
+   ${os.length ? `<p class="lab" style="margin-top:22px">${esc(L("Or choose one of your outfits"))}</p><div class="grid2" style="padding:0">${os.filter(([, o]) => !(o.days || []).includes(k)).map(([id, o]) => lookCard(id, o).replace('data-act="outfit"', `data-act="plan-day" data-k="${k}"`)).join("")}</div>` : `<p class="muted center">${esc(L("No outfits yet."))}</p>`}`, { type: "day", k });
+  warmUrls(os.map(([, o]) => o.thumb));
+}
+function sheetPlan(id) {
+  const o = st.outfits[id], fs = live(st.folders).sort((a, b) => (a[1].order || 0) - (b[1].order || 0)), mon = monOf();
+  openSheet(`<div class="sheet-h"><h2>${esc(L("Folders & days"))}</h2><button class="icb" data-act="close" aria-label="${esc(L("Close"))}">${ICON.close}</button></div>
+   <div class="field"><label>${esc(L("Folders"))}</label><div class="chips">${fs.map(([fid, f]) => `<button class="chip ${(o.folders || []).includes(fid) ? "on" : ""}" data-act="plan-folder" data-id="${esc(fid)}">${esc(L(f.name))}</button>`).join("")}<button class="chip" data-act="folder-new" data-from="plan">+ ${esc(L("New folder"))}</button></div></div>
+   ${[0, 1].map((w) => `<div class="field"><label>${esc(w ? L("Next week") : L("This week"))}</label><div class="chips">${[...Array(7)].map((_, i) => { const d = addDays(mon, i + w * 7), k = dkey(d); return `<button class="chip ${(o.days || []).includes(k) ? "on" : ""}" data-act="plan-toggle" data-v="${k}">${esc(wd(d))} ${d.getDate()}</button>`; }).join("")}</div></div>`).join("")}
+   <button class="btn primary wide" data-act="close">${esc(L("Done"))}</button>`, { type: "plan", id });
+}
+function sheetFolder(id, from) {
+  const f = id && st.folders[id];
+  openSheet(`<div class="sheet-h"><h2>${esc(f ? L("Folder") : L("New folder"))}</h2><button class="icb" data-act="close" aria-label="${esc(L("Close"))}">${ICON.close}</button></div>
+   <div class="field"><label for="fd-name">${esc(L("Name"))}</label><input class="in" id="fd-name" value="${esc(f ? L(f.name) : "")}" placeholder="${esc(L("e.g. Evening, Holidays, Office"))}" maxlength="30" enterkeyhint="done"></div>
+   <button class="btn primary wide" data-act="folder-save">${esc(L("Save"))}</button>
+   ${f ? `<button class="btn ghost danger wide" data-act="folder-del" style="margin-top:6px">${esc(L("Delete the folder (the outfits stay)"))}</button>` : ""}`, { type: "folder", id, from, back: sheet && sheet.type === "saveOutfit" ? { ...sheet } : sheet && sheet.type === "plan" ? { ...sheet } : null });
+  setTimeout(() => $("fd-name") && $("fd-name").focus(), 80);
+}
+function wearToday(id) {
+  const o = st.outfits[id], k = dkey(); o.worn = o.worn || [];
+  if (o.worn.includes(k)) { o.worn = o.worn.filter((x) => x !== k); (o.pieces || []).forEach((p) => { const it = st.items[p.id]; if (it && it.worn) { const i = it.worn.lastIndexOf(k); if (i >= 0) it.worn.splice(i, 1); save("i_" + p.id); } }); }
+  else { o.worn.push(k); (o.pieces || []).forEach((p) => { const it = st.items[p.id]; if (it) { it.worn = it.worn || []; it.worn.push(k); save("i_" + p.id); } }); toast(L("Have a beautiful day. ✓")); buzz(12); }
+  save("o_" + id); sheetOutfit(id);
+}
+
+// ================= profile =================
+function vProfile() {
+  const items = live(st.items), outs = live(st.outfits), fav = items.filter(([, i]) => i.stars === 3).length;
+  const limit = dkey(addDays(new Date(), -60)), forgotten = items.filter(([id, i]) => !(i.worn || []).some((k) => k >= limit) && (i.created || 0) < Date.now() - 14 * 864e5 && !outs.some(([, o]) => (o.days || []).some((k) => k >= limit) && (o.pieces || []).some((p) => p.id === id)));
+  const most = items.filter(([, i]) => (i.worn || []).length).sort((a, b) => b[1].worn.length - a[1].worn.length).slice(0, 8);
+  const max = Math.max(1, ...CATS.map(([k]) => itemsIn(k).length));
+  return `${topbar(`<button class="icb" data-act="go" data-t="closet" aria-label="${esc(L("Back"))}">${ICON.back}</button>`)}
+   <div class="pad fade center" style="margin-top:6px"><button class="avatar" data-act="photo" style="width:92px;height:92px;margin:0 auto;font-size:40px;${P().photo && src(P().photo) ? `background-image:url('${src(P().photo)}')` : ""}" aria-label="${esc(L("Change my photo"))}">${P().photo && src(P().photo) ? "" : esc((P().name || "·")[0].toUpperCase())}</button>
+    <h1 style="margin-top:14px">${esc(P().name)}</h1></div>
+   <div class="stats fade" style="margin-top:14px"><div><b>${items.length}</b><span>${esc(L("pieces"))}</span></div><div><b>${outs.length}</b><span>${esc(L("outfits"))}</span></div><div><b>${fav}</b><span>${esc(L("favourites ★★★"))}</span></div></div>
+   ${items.length ? `<div class="card fade"><p class="kicker" style="margin-bottom:14px">${esc(L("My wardrobe in short"))}</p>${CATS.filter(([k]) => itemsIn(k).length).map(([k, n]) => `<div class="row" style="margin:8px 0;font-size:14px"><span style="width:44%">${esc(L(n))}</span><span class="grow" style="height:6px;border-radius:6px;background:var(--soft);overflow:hidden"><i style="display:block;height:100%;width:${(itemsIn(k).length / max) * 100}%;background:var(--accent)"></i></span><b style="width:28px;text-align:right">${itemsIn(k).length}</b></div>`).join("")}</div>` : ""}
+   ${most.length ? `<div class="card fade"><p class="kicker" style="margin-bottom:10px">${esc(L("Most worn"))}</p><div class="chips scroll" style="gap:12px">${most.map(([id, i]) => `<button class="look" data-act="item" data-id="${esc(id)}" style="width:84px;flex:none"><div class="photo" style="aspect-ratio:1;border-radius:16px"><img src="${esc(src(i.img))}" alt=""></div><span>${esc(LP(i.worn.length, "{n} time", "{n} times"))}</span></button>`).join("")}</div></div>` : ""}
+   ${forgotten.length ? `<div class="card fade"><p class="kicker" style="margin-bottom:6px">${esc(L("Forgotten pieces"))}</p><p class="small muted" style="margin:0 0 12px">${esc(L("Not worn for two months. Give them a new chance, or a new home."))}</p><div class="chips scroll" style="gap:12px">${forgotten.slice(0, 12).map(([id, i]) => `<button class="look" data-act="item" data-id="${esc(id)}" style="width:84px;flex:none"><div class="photo" style="aspect-ratio:1;border-radius:16px"><img src="${esc(src(i.img))}" alt=""></div></button>`).join("")}</div></div>` : ""}
+   <div class="card fade"><p class="kicker" style="margin-bottom:14px">${esc(L("Settings"))}</p>
+    <div class="field"><label for="pf-name">${esc(L("Your first name"))}</label><input class="in" id="pf-name" data-pf="name" value="${esc(P().name)}" maxlength="30"></div>
+    <div class="field"><label>${esc(L("Language"))}</label><div class="seg">${Object.entries(LANGS).map(([k, n]) => `<button class="${LANG === k ? "on" : ""}" data-act="lang" data-v="${k}">${n}</button>`).join("")}</div></div>
+    <div class="field" style="margin:0"><label>${esc(L("My data"))}</label><p class="small muted" style="margin:0 0 10px">${esc(L("Everything stays on this phone. Make a backup from time to time: it keeps your photos too."))} <span id="usage"></span></p>
+     <div class="row wrap"><button class="btn sm" data-act="backup">${esc(L("Save a backup"))}</button><button class="btn sm" data-act="restore">${esc(L("Restore a backup"))}</button></div></div></div>
+   <p class="center muted small" style="margin:26px 20px 0;line-height:1.6"><img src="wordmark.png" alt="WAROBE" style="height:14px;opacity:.6"><br>${esc(L("Version {v}", { v: VERSION }))} · ${esc(L("Cut-outs made on your phone with IMG.LY's open-source background removal."))}<br><a href="https://github.com/AZERTY-lab-gif/warobe" style="color:inherit">${esc(L("Source code (AGPL)"))}</a></p>`;
+}
+const VERSION = "1.0";
+
+// ================= backup =================
+const b64 = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+async function backup() {
+  if (IN_CLAUDE) { toast(L("Backups work in the installed WAROBE app.")); return; }
+  toast(L("Preparing your backup…"));
+  const images = {}, keys = new Set(); live(st.items).forEach(([, i]) => { keys.add(i.img); keys.add(i.orig); }); live(st.outfits).forEach(([, o]) => keys.add(o.thumb)); if (P().photo) keys.add(P().photo);
+  for (const k of keys) { if (!k) continue; const b = await getImg(k); if (b) images[k] = await b64(b); }
+  const out = { app: "warobe", v: 1, date: new Date().toISOString(), profile: P(), items: Object.fromEntries(live(st.items)), outfits: Object.fromEntries(live(st.outfits)), folders: Object.fromEntries(live(st.folders)), images };
+  const blob = new Blob([JSON.stringify(out)], { type: "application/json" }), name = "warobe-" + dkey() + ".json", file = new File([blob], name, { type: "application/json" });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: "WAROBE" }); else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); } P().lastBackup = Date.now(); save("profile"); toast(L("Backup ready.")); }
+  catch (e) { if (e && e.name !== "AbortError") toast(L("Couldn't make the backup.")); }
+}
+async function restore(file) {
+  let d; try { d = JSON.parse(await file.text()); } catch (e) { toast(L("This file isn't a WAROBE backup.")); return; }
+  if (!d || d.app !== "warobe") { toast(L("This file isn't a WAROBE backup.")); return; }
+  toast(L("Bringing everything back…"));
+  for (const [k, v] of Object.entries(d.images || {})) { const b = await (await fetch(v)).blob(); await putImg(k, b); }
+  for (const [n, p] of [["items", "i_"], ["outfits", "o_"], ["folders", "f_"]]) for (const [id, v] of Object.entries(d[n] || {})) { st[n][id] = v; save(p + id); }
+  if (d.profile) { st.profile = { ...st.profile, ...d.profile, started: true }; save("profile"); setLang(st.profile.lang); }
+  await warmUrls([...live(st.items).map(([, i]) => i.img), ...live(st.outfits).map(([, o]) => o.thumb), P().photo]);
+  render(); toast(L("Your wardrobe is back. ✓"));
+}
+
+// ================= every tap =================
+document.addEventListener("click", async (e) => {
+  const el = e.target.closest("[data-act]"); if (!el || el.disabled) return;
+  const a = el.dataset.act, p = P();
+  if (a === "go") go(el.dataset.t);
+  else if (a === "close") { const back = sheet && sheet.back; closeSheet(); if (back && back.type === "saveOutfit") sheetSaveOutfit(); }
+  else if (a === "lang") { setLang(el.dataset.v); if (p) { p.lang = LANG; save("profile"); } render(); if (full && bld) rebuild(); }
+  else if (a === "begin") {
+    const n = ($("nm").value || "").trim(); if (!n) { toast(L("Tell me your first name first.")); $("nm").focus(); return; }
+    st.profile = { ...(p || {}), name: n, lang: LANG, started: true, created: Date.now() }; save("profile");
+    if (!live(st.folders).length) ["Work", "Evening", "Weekend", "Holidays"].forEach((f, i) => { const id = uid(); st.folders[id] = { name: f, order: i }; save("f_" + id); });
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (x) {}
+    tab = "closet"; render();
+  }
+  else if (a === "plus") sheetAdd();
+  else if (a === "add-item") sheetAdd(el.dataset.cat);
+  else if (a === "pick-cam") pickFiles($("fileCam"), el.dataset.cat);
+  else if (a === "pick-gal") pickFiles($("filePhoto"), el.dataset.cat);
+  else if (a === "jump") { const s = $("sec-" + el.dataset.k); if (s) window.scrollTo({ top: s.getBoundingClientRect().top + scrollY - 70, behavior: "smooth" }); }
+  else if (a === "item") { if (el.classList.contains("hang") && !hangTap(el)) return; sheetItem(el.dataset.id); }
+  else if (a === "item-star") { const it = st.items[el.dataset.id], v = +el.dataset.v; it.stars = it.stars === v ? v - 1 : v; save("i_" + el.dataset.id); buzz(6); sheetItem(el.dataset.id); render(); }
+  else if (a === "item-edit" || a === "item-recut") retouch(el.dataset.id);
+  else if (a === "item-del") deleteItem(el.dataset.id);
+  else if (a === "build-with") startBuilder(el.dataset.id);
+  else if (a === "build") startBuilder();
+  else if (a === "build-day") { const k = el.dataset.k; startBuilder(); bld.day = k; }
+  // ---- the cut-out page
+  else if (a === "cut-cancel") { if (cut && !cut.edit && queue.length) { cut = null; nextInQueue(); } else { cut = null; queue = []; closeFull(); render(); } }
+  else if (a === "cut-skip") { cut = null; nextInQueue(); }
+  else if (a === "cut-mode") { cut.mode = el.dataset.v; if (cut.mode === "orig") cut.tool = ""; refreshCut(); }
+  else if (a === "cut-tool") { cut.tool = cut.tool === el.dataset.v ? "" : el.dataset.v; refreshCut(); }
+  else if (a === "cut-reset") { if (cut.aiMask) cut.mask = copyCanvas(cut.aiMask); else if (cut.orig) { busy(L("Cutting out your piece…")); try { cut.mask = await aiMask(cut.orig); } catch (x) { cut.mask = simpleMask(cut.orig); } cut.aiMask = copyCanvas(cut.mask); busy(""); } draw(); }
+  else if (a === "cut-save") { el.disabled = true; await saveCut(); el.disabled = false; }
+  else if (a === "f-cat") { cut.cat = el.dataset.v; refreshCut(); }
+  else if (a === "f-sub") { cut.sub = el.dataset.v; el.parentNode.querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", x === el)); }
+  else if (a === "f-color") { cut.color = el.dataset.v; el.parentNode.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === el)); $("colname").textContent = L(cut.color); }
+  else if (a === "f-season") { cut.season = el.dataset.v; el.parentNode.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === el)); }
+  else if (a === "f-star") { const v = +el.dataset.v; cut.stars = cut.stars === v ? v - 1 : v; el.parentNode.querySelectorAll("button").forEach((x, i) => x.classList.toggle("on", i < cut.stars)); buzz(6); }
+  // ---- the outfit creator
+  else if (a === "b-close") { bld = null; closeFull(); render(); }
+  else if (a === "b-next") { if (!chosenIds().length) return; bld.step = "compose"; bld.manual = false; bld.pieces = autoLayout(chosenIds()); bld.manual = true; rebuild(); $("fullpage").scrollTop = 0; }
+  else if (a === "b-pieces") { bld.step = "pick"; bld.manual = false; bld.sel = null; rebuild(); $("fullpage").scrollTop = 0; }
+  else if (a === "b-save") { readTitle(); bld.sel = null; sheetSaveOutfit(); }
+  else if (a === "b-shuffle") shuffle();
+  else if (a === "b-clear") { bld.pick = {}; bld.acc = []; rebuild(); }
+  else if (a === "b-auto") { bld.moved = false; bld.manual = false; bld.pieces = autoLayout(chosenIds()); bld.manual = true; bld.sel = null; rebuild(); }
+  else if (a === "b-front" || a === "b-back") { const pz = bld.pieces.find((x) => x.id === bld.sel), zs = bld.pieces.map((x) => x.z); pz.z = a === "b-front" ? Math.max(...zs) + 1 : Math.min(...zs) - 1; rebuild(); }
+  else if (a === "b-remove") { const id = bld.sel; bld.pieces = bld.pieces.filter((x) => x.id !== id); bld.acc = bld.acc.filter((x) => x !== id); Object.keys(bld.pick).forEach((c) => { if (bld.pick[c] === id) delete bld.pick[c]; }); bld.sel = null; rebuild(); }
+  else if (a === "b-bg") { bld.bg = el.dataset.v; readTitle(); rebuild(); }
+  else if (a === "b-title") { readTitle(); bld.showTitle = !bld.showTitle; if (!bld.moved) { bld.manual = false; bld.pieces = autoLayout(chosenIds()); bld.manual = true; } rebuild(); }
+  // ---- saving an outfit
+  else if (a === "o-folder") { const id = el.dataset.id; sheet.folders.has(id) ? sheet.folders.delete(id) : sheet.folders.add(id); el.classList.toggle("on"); }
+  else if (a === "o-day") { const k = el.dataset.v; sheet.days.has(k) ? sheet.days.delete(k) : sheet.days.add(k); el.classList.toggle("on"); }
+  else if (a === "o-star") { const v = +el.dataset.v; sheet.stars = sheet.stars === v ? v - 1 : v; el.parentNode.querySelectorAll("button").forEach((x, i) => x.classList.toggle("on", i < sheet.stars)); }
+  else if (a === "o-save") { el.disabled = true; bld.name = ($("o-name").value || "").trim() || bld.name; await saveOutfit(); }
+  // ---- folders
+  else if (a === "folder") { folderSel = el.dataset.id; render(); }
+  else if (a === "folder-new") { if (sheet && sheet.type === "saveOutfit") { bld.keep = { folders: sheet.folders, days: sheet.days, stars: sheet.stars, name: $("o-name").value }; } sheetFolder(null, el.dataset.from); }
+  else if (a === "folder-edit") sheetFolder(el.dataset.id);
+  else if (a === "folder-save") {
+    const n = ($("fd-name").value || "").trim(); if (!n) return;
+    let id = sheet.id; if (id) st.folders[id].name = n; else { id = uid(); st.folders[id] = { name: n, order: live(st.folders).length }; }
+    save("f_" + id); const from = sheet.from, back = sheet.back;
+    if (from === "save" && bld) { closeSheet(); sheetSaveOutfit(); if (bld.keep) { bld.keep.folders.forEach((f) => sheet.folders.add(f)); bld.keep.days.forEach((d) => sheet.days.add(d)); sheet.stars = bld.keep.stars; } sheet.folders.add(id); const name = bld.keep && bld.keep.name; reopenSave(name); }
+    else if (from === "plan" && back) { const o = st.outfits[back.id]; o.folders = [...new Set([...(o.folders || []), id])]; save("o_" + back.id); sheetPlan(back.id); }
+    else { closeSheet(); folderSel = id; render(); }
+  }
+  else if (a === "folder-del") { const id = sheet.id; st.folders[id].deleted = true; save("f_" + id); live(st.outfits).forEach(([oid, o]) => { if ((o.folders || []).includes(id)) { o.folders = o.folders.filter((f) => f !== id); save("o_" + oid); } }); closeSheet(); folderSel = "all"; render(); toast(L("Folder deleted. Your outfits are still here.")); }
+  // ---- the week
+  else if (a === "wk") { weekOff += +el.dataset.v; render(); }
+  else if (a === "day") sheetDay(el.dataset.k);
+  else if (a === "plan-day") { const o = st.outfits[el.dataset.id]; o.days = [...new Set([...(o.days || []), el.dataset.k])]; save("o_" + el.dataset.id); closeSheet(); render(); toast(L("Planned. ✓")); }
+  // ---- one outfit
+  else if (a === "outfit") sheetOutfit(el.dataset.id);
+  else if (a === "look-star") { const o = st.outfits[el.dataset.id], v = +el.dataset.v; o.stars = o.stars === v ? v - 1 : v; save("o_" + el.dataset.id); buzz(6); sheetOutfit(el.dataset.id); render(); }
+  else if (a === "look-share") shareOutfit(el.dataset.id, el);
+  else if (a === "look-wear") wearToday(el.dataset.id);
+  else if (a === "look-edit") startBuilder(null, el.dataset.id);
+  else if (a === "look-plan") sheetPlan(el.dataset.id);
+  else if (a === "plan-folder") { const o = st.outfits[sheet.id], f = el.dataset.id; o.folders = (o.folders || []).includes(f) ? o.folders.filter((x) => x !== f) : [...(o.folders || []), f]; save("o_" + sheet.id); el.classList.toggle("on"); render(); }
+  else if (a === "plan-toggle") { const o = st.outfits[sheet.id], k = el.dataset.v; o.days = (o.days || []).includes(k) ? o.days.filter((x) => x !== k) : [...(o.days || []), k]; save("o_" + sheet.id); el.classList.toggle("on"); render(); }
+  else if (a === "look-dup") { const o = st.outfits[el.dataset.id], id = uid(); st.outfits[id] = { ...JSON.parse(JSON.stringify(o)), name: (o.name || L("Untitled")) + " · 2", days: [], worn: [], thumb: null, created: Date.now() }; save("o_" + id); await refreshThumb(id); closeSheet(); render(); toast(L("Duplicated.")); }
+  else if (a === "look-del") { const id = el.dataset.id, o = st.outfits[id], snap = JSON.parse(JSON.stringify(o)); o.deleted = true; save("o_" + id); closeSheet(); render(); let undone = false; setTimeout(() => { if (!undone) { delImg(snap.thumb); del("o_" + id); } }, 5200); toast(L("Outfit deleted."), () => { undone = true; st.outfits[id] = snap; delete snap.deleted; save("o_" + id); render(); }); }
+  // ---- profile
+  else if (a === "photo") { const f = $("filePhoto"); f.dataset.for = "avatar"; f.value = ""; f.removeAttribute("multiple"); f.click(); }
+  else if (a === "backup") backup();
+  else if (a === "restore") { $("fileImport").value = ""; $("fileImport").click(); }
+});
+function readTitle() { if ($("b-name")) bld.name = $("b-name").value; if ($("b-sub")) bld.sub = $("b-sub").value; }
+function reopenSave(name) { if (name && $("o-name")) $("o-name").value = name; document.querySelectorAll("[data-act=o-folder]").forEach((x) => x.classList.toggle("on", sheet.folders.has(x.dataset.id))); document.querySelectorAll("[data-act=o-day]").forEach((x) => x.classList.toggle("on", sheet.days.has(x.dataset.v))); document.querySelectorAll("[data-act=o-star]").forEach((x, i) => x.classList.toggle("on", i < (sheet.stars || 0))); }
+
+// taps on the builder's rails: the side ones come to the middle, accessories toggle
+document.addEventListener("click", (e) => {
+  const h = e.target.closest("[data-pick] .hang"); if (!h || !bld) return;
+  const t = h.parentNode, cat = t.dataset.pick;
+  if (cat === "acc") { const id = h.dataset.pid; bld.acc.includes(id) ? (bld.acc = bld.acc.filter((x) => x !== id)) : bld.acc.push(id); h.classList.toggle("chosen"); buzz(5); refreshPreview(); return; }
+  t.scrollTo({ left: h.offsetLeft + h.offsetWidth / 2 - t.clientWidth / 2, behavior: "smooth" });
+});
+// ---------- typing ----------
+document.addEventListener("input", (e) => {
+  const el = e.target;
+  if (el.dataset.f && cut) cut[el.dataset.f] = el.value;
+  if ((el.id === "b-name" || el.id === "b-sub") && bld) { readTitle(); const t = document.querySelector("#board .ttl"); if (t) t.outerHTML = `<div class="ttl">${bld.name ? `<b>${esc(bld.name)}</b>` : ""}${bld.sub ? `<i>${esc(bld.sub)}</i>` : ""}</div>`; else if (bld.name || bld.sub) $("board").insertAdjacentHTML("beforeend", `<div class="ttl">${bld.name ? `<b>${esc(bld.name)}</b>` : ""}${bld.sub ? `<i>${esc(bld.sub)}</i>` : ""}</div>`); }
+  if (el.dataset.pf === "name" && el.value.trim()) { P().name = el.value.trim(); save("profile"); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "nm") document.querySelector("[data-act=begin]").click(); if (e.key === "Enter" && e.target.id === "fd-name") document.querySelector("[data-act=folder-save]").click(); });
+// ---------- files ----------
+$("filePhoto").setAttribute("multiple", "");
+$("filePhoto").addEventListener("change", async (e) => {
+  const f = e.target; if (!f.files.length) return;
+  if (f.dataset.for === "avatar") { f.dataset.for = ""; f.setAttribute("multiple", ""); const { canvas } = await toCanvas(f.files[0], 400), old = P().photo; P().photo = await putImg("a_" + uid(), await canvasBlob(canvas, "image/jpeg", 0.85)); save("profile"); if (old) delImg(old); render(); return; }
+  onFiles(f.files);
+});
+$("fileCam").addEventListener("change", (e) => { if (e.target.files.length) onFiles(e.target.files); });
+$("fileImport").addEventListener("change", (e) => { if (e.target.files[0]) restore(e.target.files[0]); });
+
+// ---------- the back gesture closes the top layer, not the app ----------
+const backTarget = () => !$("scrim").hidden ? () => { const back = sheet && sheet.back; closeSheet(); if (back && back.type === "saveOutfit") sheetSaveOutfit(); } : cut ? () => document.querySelector("[data-act=cut-cancel]").click() : bld ? () => document.querySelector("[data-act=b-close]").click() : tab !== "closet" && P() && P().started ? () => go("closet") : null;
+let armed = false;
+const arm = () => { if (!armed && backTarget()) { history.pushState({ w: 1 }, ""); armed = true; } else if (armed && !backTarget()) { armed = false; history.back(); } };
+window.addEventListener("popstate", () => { if (!armed) return; armed = false; const f = backTarget(); if (f) f(); setTimeout(arm, 0); });
+document.addEventListener("click", () => setTimeout(arm, 0));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const f = backTarget(); if (f) { e.preventDefault(); armed ? history.back() : f(); } } });
+// pull a sheet down to close it
+(() => { const sh = $("sheet"); let y0 = null, dy = 0, on = false;
+  sh.addEventListener("touchstart", (e) => { y0 = sh.scrollTop <= 0 && !e.target.closest("input,textarea,.chips.scroll,.track") ? e.touches[0].clientY : null; dy = 0; on = false; }, { passive: true });
+  sh.addEventListener("touchmove", (e) => { if (y0 === null) return; dy = e.touches[0].clientY - y0; if (!on && dy > 10) { on = true; sh.style.transition = "none"; } if (on) { e.preventDefault(); sh.style.transform = `translateY(${Math.max(0, dy)}px)`; } }, { passive: false });
+  sh.addEventListener("touchend", () => { if (!on) return; sh.style.transition = "transform .25s"; if (dy > 110) { sh.style.transform = "translateY(100%)"; setTimeout(() => { sh.style.transform = ""; sh.style.transition = ""; armed ? history.back() : closeSheet(); }, 220); } else { sh.style.transform = ""; } y0 = null; on = false; });
+})();
+
+// ================= start =================
+(async () => {
+  const t0 = Date.now();
+  try { await loadAll(); } catch (e) { console.warn(e); }
+  setLang((P() && P().lang) || guessLang());
+  await warmUrls([...live(st.items).map(([, i]) => i.img), ...live(st.outfits).map(([, o]) => o.thumb), P() && P().photo]);
+  render();
+  setTimeout(() => { const s = $("splash"); s.style.opacity = 0; setTimeout(() => s.remove(), 500); }, Math.max(0, 700 - (Date.now() - t0)));
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (navigator.storage && navigator.storage.estimate) setInterval(async () => { const u = $("usage"); if (!u || u.dataset.done) return; const { usage } = await navigator.storage.estimate(); u.dataset.done = 1; u.textContent = L("({n} MB used)", { n: Math.max(1, Math.round(usage / 1048576)) }); }, 800);
+})();
+
+</script></body></html>
